@@ -54,7 +54,6 @@ export default function Dashboard() {
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
   // Secondary dashboard data (missions/videos)
-  // We use useCollection but we don't block the UI with its loading state
   const missionsQuery = useMemo(() => collection(db, "missions"), [db])
   const { data: dbMissions, loading: missionsLoading } = useCollection(missionsQuery)
 
@@ -64,8 +63,11 @@ export default function Dashboard() {
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login")
-    } else if (!authLoading && user && !profileLoading && !profile) {
-      router.push("/onboarding")
+    } else if (!authLoading && user && !profileLoading) {
+      // Check if user has completed onboarding
+      if (!profile || profile.onboardingComplete !== true) {
+        router.push("/onboarding")
+      }
     }
   }, [user, authLoading, profile, profileLoading, router])
 
@@ -86,7 +88,7 @@ export default function Dashboard() {
     )
   }
 
-  if (!user || !profile) return null
+  if (!user || !profile || profile.onboardingComplete !== true) return null
 
   return (
     <SidebarProvider>
@@ -147,7 +149,7 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* Daily Adventure Section - Dynamic with Fallbacks */}
+            {/* Daily Adventure Section */}
             <section className="space-y-8">
               <div className="flex items-center justify-between">
                 <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">

@@ -1,10 +1,10 @@
 
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { doc, setDoc } from "firebase/firestore"
-import { useUser, useFirestore } from "@/firebase"
+import { useUser, useFirestore, useDoc } from "@/firebase"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
@@ -43,6 +43,10 @@ export default function OnboardingPage() {
   const router = useRouter()
   const { toast } = useToast()
 
+  // Check if onboarding is already complete to prevent redundant setup
+  const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
+  const { data: profile, loading: profileLoading } = useDoc(userRef as any)
+
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState({
     name: "",
@@ -55,8 +59,11 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login")
+    } else if (!authLoading && user && !profileLoading && profile?.onboardingComplete === true) {
+      // If onboarding is already done, go straight to dashboard
+      router.push("/")
     }
-  }, [user, authLoading, router])
+  }, [user, authLoading, profile, profileLoading, router])
 
   const nextStep = () => setStep(prev => Math.min(prev + 1, 4))
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
@@ -82,13 +89,14 @@ export default function OnboardingPage() {
       level: 1,
       streak: 1,
       missionsCompleted: 0,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      onboardingComplete: true // Flag to mark onboarding as finished
     }
 
-    const userRef = doc(db, "users", user.uid)
+    const docRef = doc(db, "users", user.uid)
 
-    // Using non-blocking pattern for Firestore write as per guidelines
-    setDoc(userRef, userData, { merge: true })
+    // Using non-blocking pattern for Firestore write
+    setDoc(docRef, userData, { merge: true })
       .then(() => {
         toast({
           title: "Welcome Explorer! 🚀",
@@ -100,20 +108,18 @@ export default function OnboardingPage() {
       .catch(async (error: any) => {
         setIsSubmitting(false)
         
-        // Handle specialized permission error if applicable
         if (error.code === 'permission-denied') {
           const permissionError = new FirestorePermissionError({
-            path: userRef.path,
+            path: docRef.path,
             operation: 'write',
             requestResourceData: userData,
           } satisfies SecurityRuleContext)
           errorEmitter.emit('permission-error', permissionError)
         } else {
-          // Handle other errors (network, unavailable, etc)
           toast({
             variant: "destructive",
             title: "Setup Failed",
-            description: "Something went wrong while setting up your gear. Please check your connection and try again!",
+            description: "Something went wrong while setting up your gear. Please check your connection!",
           })
         }
       })
@@ -121,7 +127,7 @@ export default function OnboardingPage() {
 
   const progress = (step / 4) * 100
 
-  if (authLoading) return (
+  if (authLoading || profileLoading) return (
     <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
       <div className="text-center space-y-4">
         <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
