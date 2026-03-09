@@ -59,10 +59,12 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
         const img = new Image()
         img.crossOrigin = "anonymous"
         img.onload = () => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height)
           ctx.fillStyle = "white"
           ctx.fillRect(0, 0, canvas.width, canvas.height)
-          ctx.drawImage(img, 0, 0, canvas.width / 2, canvas.height / 2)
+          const scale = Math.min(canvas.width / img.width, canvas.height / img.height)
+          const x = (canvas.width / 2) - (img.width / 2) * scale
+          const y = (canvas.height / 2) - (img.height / 2) * scale
+          ctx.drawImage(img, x / 2, y / 2, (img.width * scale) / 2, (img.height * scale) / 2)
           onSaveHistory(canvas.toDataURL())
         }
         img.src = imgUrl
@@ -87,7 +89,7 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const handleResize = () => {
+    const initCanvas = () => {
       const rect = canvas.getBoundingClientRect()
       canvas.width = rect.width * 2
       canvas.height = rect.height * 2
@@ -103,9 +105,9 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       context.fillRect(0, 0, canvas.width, canvas.height)
     }
 
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    initCanvas()
+    // handle window resize but avoid clearing canvas if possible
+    // Note: in a real app we'd save the content to a buffer before resize
   }, [])
 
   const getCoordinates = (event: any) => {
@@ -130,6 +132,8 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       setIsDrawing(true)
     } else if (tool === 'stamp' && stampEmoji) {
       drawStamp(x, y)
+    } else if (['rect', 'circle', 'star', 'triangle', 'line'].includes(tool)) {
+      setIsDrawing(true)
     }
   }
 
@@ -139,15 +143,16 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     const ctx = contextRef.current
     if (!ctx) return
 
-    ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color
-    ctx.lineWidth = tool === 'pencil' ? Math.max(1, size / 3) : size
-    
-    ctx.lineTo(x, y)
-    ctx.stroke()
+    if (['pencil', 'brush', 'eraser'].includes(tool)) {
+      ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color
+      ctx.lineWidth = tool === 'pencil' ? Math.max(1, size / 3) : size
+      ctx.lineTo(x, y)
+      ctx.stroke()
+    }
   }
 
   const endDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing && !['rect', 'circle', 'star', 'triangle', 'line'].includes(tool)) return
+    if (!isDrawing) return
     
     const { x, y } = getCoordinates(event.nativeEvent)
     const ctx = contextRef.current
@@ -159,7 +164,9 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       else if (tool === 'line') drawLine(startPos.x, startPos.y, x, y)
       
       ctx.closePath()
-      onSaveHistory(canvasRef.current?.toDataURL() || "")
+      if (['pencil', 'brush', 'eraser', 'rect', 'circle', 'star', 'triangle', 'line'].includes(tool)) {
+        onSaveHistory(canvasRef.current?.toDataURL() || "")
+      }
     }
     setIsDrawing(false)
   }
