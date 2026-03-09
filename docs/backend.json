@@ -9,11 +9,17 @@
         "uid": { "type": "string" },
         "displayName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
+        "age": { "type": "number" },
         "role": { "type": "string", "enum": ["student", "parent"] },
         "xp": { "type": "number", "description": "Total experience points earned." },
         "level": { "type": "number" },
         "streak": { "type": "number" },
-        "avatarUrl": { "type": "string" }
+        "avatarUrl": { "type": "string" },
+        "preferredLanguage": { "type": "string" },
+        "achievements": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       },
       "required": ["uid", "role"]
     },
