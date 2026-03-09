@@ -1,35 +1,33 @@
 
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { doc } from "firebase/firestore"
+import { useUser, useFirestore, useDoc } from "@/firebase"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { 
   Flame, 
-  Trophy, 
   Rocket, 
   Gamepad2, 
   MessageSquare, 
   Lightbulb, 
   Map as MapIcon, 
   Video,
-  CheckCircle2,
-  Clock,
   Sparkles,
   Calendar,
-  Play,
-  Bell,
   ChevronRight,
   Palette,
   Star,
   Target,
   Zap,
-  TrendingUp
+  TrendingUp,
+  Loader2
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -37,25 +35,52 @@ import { MissionPanel } from "@/components/mission/mission-panel"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 
 export default function Dashboard() {
+  const { user, loading: authLoading } = useUser()
+  const db = useFirestore()
+  const router = useRouter()
   const [missionOpen, setMissionOpen] = useState(false)
+
+  // Check if user has a profile
+  const userRef = user ? doc(db, "users", user.uid) : null
+  const { data: profile, loading: profileLoading } = useDoc(userRef as any)
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login")
+    } else if (!authLoading && user && !profileLoading && !profile) {
+      router.push("/onboarding")
+    }
+  }, [user, authLoading, profile, profileLoading, router])
+
+  if (authLoading || profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
+          <p className="font-black text-primary animate-pulse">Launching Learning Module...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user || !profile) return null
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen bg-background w-full">
         <AppSidebar />
         <SidebarInset>
-          {/* 1. Header with Avatar, Streak, and Notifications */}
           <header className="flex h-20 items-center justify-between px-6 border-b bg-white/70 backdrop-blur-md sticky top-0 z-20">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10 border-2 border-primary shadow-sm">
-                  <AvatarImage src="https://picsum.photos/seed/student-1/100/100" />
-                  <AvatarFallback>AE</AvatarFallback>
+                  <AvatarImage src={profile.avatarUrl || "https://picsum.photos/seed/student-1/100/100"} />
+                  <AvatarFallback>{profile.displayName?.charAt(0) || "E"}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h1 className="text-lg font-black text-foreground leading-none">Welcome back, Explorer! 🚀</h1>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Ready for today&apos;s adventure?</p>
+                  <h1 className="text-lg font-black text-foreground leading-none">Welcome back, {profile.displayName || 'Explorer'}! 🚀</h1>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{profile.learningMode || 'Ready for today\'s adventure?'}</p>
                 </div>
               </div>
             </div>
@@ -63,19 +88,17 @@ export default function Dashboard() {
             <div className="flex items-center gap-3 md:gap-6">
               <div className="hidden sm:flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-2xl font-black border border-orange-200">
                 <Flame className="h-5 w-5 fill-orange-500 animate-pulse" />
-                <span>7 Day Streak</span>
+                <span>{profile.streak || 0} Day Streak</span>
               </div>
               <div className="hidden md:flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-2xl font-black border border-yellow-200">
                 <Zap className="h-5 w-5 fill-yellow-500 text-yellow-600" />
-                <span>2,450 XP</span>
+                <span>{profile.xp?.toLocaleString() || 0} XP</span>
               </div>
               <NotificationBell />
             </div>
           </header>
 
           <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto animate-in fade-in duration-700 w-full">
-            
-            {/* 2. Hero Mission Banner */}
             <section className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary to-accent p-8 md:p-12 text-white shadow-2xl border-4 border-white/20 group">
               <div className="relative z-10 max-w-2xl space-y-6">
                 <Badge variant="secondary" className="bg-white/20 text-white border-none px-6 py-2 backdrop-blur-md rounded-full font-black uppercase tracking-widest text-xs">
@@ -85,7 +108,7 @@ export default function Dashboard() {
                   Your Journey Continues...
                 </h2>
                 <p className="text-lg md:text-xl opacity-90 font-medium max-w-md">
-                  Complete today&apos;s missions to unlock the <span className="text-accent italic">"Space Pioneer"</span> badge!
+                  Complete today's missions to unlock the <span className="text-accent italic">"Space Pioneer"</span> badge!
                 </p>
                 <div className="flex flex-wrap gap-4 pt-2">
                   <Button 
@@ -101,7 +124,6 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* 3. Daily Learning Adventure Section */}
             <section className="space-y-8">
               <div className="flex items-center justify-between">
                 <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
@@ -110,38 +132,10 @@ export default function Dashboard() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
-                  { 
-                    type: "Video Lesson", 
-                    title: "The Physics of Skateboarding", 
-                    icon: Video, 
-                    color: "bg-blue-500",
-                    img: "https://picsum.photos/seed/skate/400/300",
-                    xp: "+150 XP"
-                  },
-                  { 
-                    type: "Quiz Challenge", 
-                    title: "Ancient Rome Trivia", 
-                    icon: Gamepad2, 
-                    color: "bg-purple-500",
-                    img: "https://picsum.photos/seed/rome/400/300",
-                    xp: "+200 XP"
-                  },
-                  { 
-                    type: "Curiosity Task", 
-                    title: "Why is the Sky Blue?", 
-                    icon: Lightbulb, 
-                    color: "bg-orange-500",
-                    img: "https://picsum.photos/seed/sky/400/300",
-                    xp: "+100 XP"
-                  },
-                  { 
-                    type: "Learning Game", 
-                    title: "Math Dragon Battle", 
-                    icon: Zap, 
-                    color: "bg-green-500",
-                    img: "https://picsum.photos/seed/dragon/400/300",
-                    xp: "+250 XP"
-                  },
+                  { type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
+                  { type: "Quiz Challenge", title: "Ancient Rome Trivia", icon: Gamepad2, color: "bg-purple-500", img: "https://picsum.photos/seed/rome/400/300", xp: "+200 XP" },
+                  { type: "Curiosity Task", title: "Why is the Sky Blue?", icon: Lightbulb, color: "bg-orange-500", img: "https://picsum.photos/seed/sky/400/300", xp: "+100 XP" },
+                  { type: "Learning Game", title: "Math Dragon Battle", icon: Zap, color: "bg-green-500", img: "https://picsum.photos/seed/dragon/400/300", xp: "+250 XP" },
                 ].map((plan, i) => (
                   <Card key={i} className="group overflow-hidden rounded-[2.5rem] border-none shadow-xl adventure-card-hover bg-white">
                     <div className="relative h-44">
@@ -166,7 +160,6 @@ export default function Dashboard() {
             </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-              {/* 4. Progress Tracker (Weekly Subject Progress) */}
               <Card className="lg:col-span-2 rounded-[2.5rem] border-none shadow-xl bg-white p-8 space-y-8 overflow-hidden relative">
                 <div className="flex items-center justify-between relative z-10">
                   <div className="space-y-1">
@@ -204,13 +197,12 @@ export default function Dashboard() {
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-12 translate-x-12 blur-3xl" />
               </Card>
 
-              {/* 5. Achievement & Badges Section */}
               <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8">
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="text-xl font-black flex items-center gap-2 text-foreground">
                     <Trophy className="h-6 w-6 text-yellow-500" /> Milestones
                   </h3>
-                  <Badge variant="outline" className="border-yellow-200 text-yellow-700 font-bold bg-yellow-50">12 Won</Badge>
+                  <Badge variant="outline" className="border-yellow-200 text-yellow-700 font-bold bg-yellow-50">{profile.missionsCompleted || 0} Won</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {[
@@ -227,13 +219,12 @@ export default function Dashboard() {
                     </div>
                   ))}
                 </div>
-                <Button variant="ghost" className="w-full mt-6 rounded-2xl font-black text-primary gap-2 hover:bg-primary/5">
-                  View All Trophy Case <ChevronRight className="h-4 w-4" />
+                <Button variant="ghost" asChild className="w-full mt-6 rounded-2xl font-black text-primary gap-2 hover:bg-primary/5">
+                  <Link href="/achievements">View All Trophy Case <ChevronRight className="h-4 w-4" /></Link>
                 </Button>
               </Card>
             </div>
 
-            {/* 6. Quick Access Learning Hub Grid */}
             <section className="space-y-8 pt-6 pb-12">
               <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
                 <Sparkles className="h-8 w-8 text-accent animate-spin-slow" /> Quick Access Learning Hub
@@ -260,7 +251,6 @@ export default function Dashboard() {
             </section>
           </main>
 
-          {/* Mission Panel Overlay */}
           <MissionPanel open={missionOpen} onOpenChange={setMissionOpen} />
         </SidebarInset>
       </div>
