@@ -35,7 +35,7 @@ import Image from "next/image"
 import { MissionPanel } from "@/components/mission/mission-panel"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 
-// Default data fallbacks for a resilient dashboard
+// Default data fallbacks
 const DEFAULT_MISSIONS = [
   { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
   { id: "def-2", type: "Quiz Challenge", title: "Ancient Rome Trivia", icon: Gamepad2, color: "bg-purple-500", img: "https://picsum.photos/seed/rome/400/300", xp: "+200 XP" },
@@ -53,7 +53,7 @@ export default function Dashboard() {
   const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
-  // Secondary dashboard data (missions/videos)
+  // Secondary dashboard data
   const missionsQuery = useMemo(() => collection(db, "missions"), [db])
   const { data: dbMissions, loading: missionsLoading } = useCollection(missionsQuery)
 
@@ -61,23 +61,24 @@ export default function Dashboard() {
   const { data: dbVideos } = useCollection(videosQuery)
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login")
-    } else if (!authLoading && user && !profileLoading) {
-      // Check if user has completed onboarding
-      if (!profile || profile.onboardingComplete !== true) {
-        router.push("/onboarding")
+    if (!authLoading) {
+      if (!user) {
+        router.push("/login")
+      } else if (!profileLoading) {
+        // Strictly check if onboarding is complete
+        if (!profile || profile.onboardingComplete !== true) {
+          router.push("/onboarding")
+        }
       }
     }
   }, [user, authLoading, profile, profileLoading, router])
 
-  // Displayed content logic: Prioritize DB data, fallback to defaults
   const displayMissions = useMemo(() => {
     if (dbMissions && dbMissions.length > 0) return dbMissions
     return DEFAULT_MISSIONS
   }, [dbMissions])
 
-  if (authLoading || profileLoading) {
+  if (authLoading || (user && profileLoading && !profile)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4">
@@ -88,6 +89,7 @@ export default function Dashboard() {
     )
   }
 
+  // Final check to prevent rendering flash before redirect
   if (!user || !profile || profile.onboardingComplete !== true) return null
 
   return (

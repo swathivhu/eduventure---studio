@@ -43,7 +43,6 @@ export default function OnboardingPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  // Check if onboarding is already complete to prevent redundant setup
   const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
@@ -57,11 +56,13 @@ export default function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login")
-    } else if (!authLoading && user && !profileLoading && profile?.onboardingComplete === true) {
-      // If onboarding is already done, go straight to dashboard
-      router.push("/")
+    if (!authLoading) {
+      if (!user) {
+        router.push("/login")
+      } else if (!profileLoading && profile?.onboardingComplete === true) {
+        // Prevent redirect loop: if already complete, go to dashboard
+        router.push("/")
+      }
     }
   }, [user, authLoading, profile, profileLoading, router])
 
@@ -73,7 +74,6 @@ export default function OnboardingPage() {
     setIsSubmitting(true)
 
     const ageNum = parseInt(formData.age) || 0
-    // Age groups: 12–16 → Explorer Learning Mode
     const learningMode = (ageNum >= 12 && ageNum <= 16) ? "Explorer Learning Mode" : "Standard Mode"
 
     const userData = {
@@ -90,12 +90,11 @@ export default function OnboardingPage() {
       streak: 1,
       missionsCompleted: 0,
       createdAt: new Date().toISOString(),
-      onboardingComplete: true // Flag to mark onboarding as finished
+      onboardingComplete: true
     }
 
     const docRef = doc(db, "users", user.uid)
 
-    // Using non-blocking pattern for Firestore write
     setDoc(docRef, userData, { merge: true })
       .then(() => {
         toast({
@@ -103,11 +102,11 @@ export default function OnboardingPage() {
           description: `Your profile is ready. Mode assigned: ${learningMode}`,
           className: "bg-green-500 text-white rounded-2xl",
         })
+        // Navigation will be handled by the layout or dashboard guard
         router.push("/")
       })
       .catch(async (error: any) => {
         setIsSubmitting(false)
-        
         if (error.code === 'permission-denied') {
           const permissionError = new FirestorePermissionError({
             path: docRef.path,
@@ -119,7 +118,7 @@ export default function OnboardingPage() {
           toast({
             variant: "destructive",
             title: "Setup Failed",
-            description: "Something went wrong while setting up your gear. Please check your connection!",
+            description: "Something went wrong while setting up your gear.",
           })
         }
       })
@@ -127,14 +126,21 @@ export default function OnboardingPage() {
 
   const progress = (step / 4) * 100
 
-  if (authLoading || profileLoading) return (
-    <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
-      <div className="text-center space-y-4">
-        <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
-        <p className="font-black text-primary animate-pulse">Syncing Explorer Logs...</p>
+  // Show loading while deciding redirects OR while submitting
+  if (authLoading || (user && profileLoading && !profile) || isSubmitting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
+        <div className="text-center space-y-4">
+          <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
+          <p className="font-black text-primary animate-pulse">
+            {isSubmitting ? "Finalizing Profile..." : "Syncing Explorer Logs..."}
+          </p>
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
+
+  if (!user || profile?.onboardingComplete === true) return null
 
   return (
     <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
