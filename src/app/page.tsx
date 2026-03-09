@@ -61,15 +61,22 @@ export default function Dashboard() {
   const { data: dbVideos } = useCollection(videosQuery)
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login")
-      } else if (!profileLoading) {
-        // Strictly check if onboarding is complete
-        if (!profile || profile.onboardingComplete !== true) {
-          router.push("/onboarding")
-        }
-      }
+    // 1. Wait until Auth is settled
+    if (authLoading) return
+
+    // 2. If no user, redirect to login
+    if (!user) {
+      router.push("/login")
+      return
+    }
+
+    // 3. User exists, wait until Profile is settled
+    if (profileLoading) return
+
+    // 4. Check onboarding status
+    // If profile is null (doc doesn't exist) or onboardingComplete is not true
+    if (!profile || profile.onboardingComplete !== true) {
+      router.push("/onboarding")
     }
   }, [user, authLoading, profile, profileLoading, router])
 
@@ -78,18 +85,19 @@ export default function Dashboard() {
     return DEFAULT_MISSIONS
   }, [dbMissions])
 
-  if (authLoading || (user && profileLoading && !profile)) {
+  // Show loading screen while auth or profile is unsettled
+  if (authLoading || (user && profileLoading)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
         <div className="text-center space-y-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-          <p className="font-black text-primary animate-pulse">Launching Learning Module...</p>
+          <p className="font-black text-primary animate-pulse">Scanning Explorer Frequency...</p>
         </div>
       </div>
     )
   }
 
-  // Final check to prevent rendering flash before redirect
+  // Prevent rendering main content if we're about to redirect
   if (!user || !profile || profile.onboardingComplete !== true) return null
 
   return (

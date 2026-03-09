@@ -56,13 +56,21 @@ export default function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push("/login")
-      } else if (!profileLoading && profile?.onboardingComplete === true) {
-        // Prevent redirect loop: if already complete, go to dashboard
-        router.push("/")
-      }
+    // 1. Wait until Auth is settled
+    if (authLoading) return
+
+    // 2. If no user, send back to login
+    if (!user) {
+      router.push("/login")
+      return
+    }
+
+    // 3. User exists, wait until Profile is fetched
+    if (profileLoading) return
+
+    // 4. If user already completed onboarding, skip to dashboard
+    if (profile?.onboardingComplete === true) {
+      router.push("/")
     }
   }, [user, authLoading, profile, profileLoading, router])
 
@@ -102,7 +110,7 @@ export default function OnboardingPage() {
           description: `Your profile is ready. Mode assigned: ${learningMode}`,
           className: "bg-green-500 text-white rounded-2xl",
         })
-        // Navigation will be handled by the layout or dashboard guard
+        // Force navigation to home once doc is written
         router.push("/")
       })
       .catch(async (error: any) => {
@@ -127,19 +135,20 @@ export default function OnboardingPage() {
   const progress = (step / 4) * 100
 
   // Show loading while deciding redirects OR while submitting
-  if (authLoading || (user && profileLoading && !profile) || isSubmitting) {
+  if (authLoading || (user && profileLoading) || isSubmitting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
         <div className="text-center space-y-4">
           <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
           <p className="font-black text-primary animate-pulse">
-            {isSubmitting ? "Finalizing Profile..." : "Syncing Explorer Logs..."}
+            {isSubmitting ? "Finalizing Explorer Profile..." : "Syncing Mission Files..."}
           </p>
         </div>
       </div>
     )
   }
 
+  // Prevent UI flash if we're redirecting home
   if (!user || profile?.onboardingComplete === true) return null
 
   return (
