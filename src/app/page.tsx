@@ -3,9 +3,11 @@
 import React from "react"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Progress } from "@/components/ui/progress"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { 
   Flame, 
   Trophy, 
@@ -19,7 +21,14 @@ import {
   Clock,
   Sparkles,
   Calendar,
-  Play
+  Play,
+  Bell,
+  ChevronRight,
+  Palette,
+  Star,
+  Target,
+  Zap,
+  TrendingUp
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -30,44 +39,55 @@ export default function Dashboard() {
       <div className="flex min-h-screen bg-background w-full">
         <AppSidebar />
         <SidebarInset>
-          <header className="flex h-16 items-center justify-between px-6 border-b bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+          {/* 1. Header with Avatar, Streak, and Notifications */}
+          <header className="flex h-20 items-center justify-between px-6 border-b bg-white/70 backdrop-blur-md sticky top-0 z-20">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
-              <h1 className="text-xl font-bold text-primary flex items-center gap-2">
-                <Rocket className="h-6 w-6 animate-float" /> Explorer HQ
-              </h1>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-10 w-10 border-2 border-primary shadow-sm">
+                  <AvatarImage src="https://picsum.photos/seed/student-1/100/100" />
+                  <AvatarFallback>AE</AvatarFallback>
+                </Avatar>
+                <div>
+                  <h1 className="text-lg font-black text-foreground leading-none">Welcome back, Explorer! 🚀</h1>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Ready for today&apos;s adventure?</p>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-2 bg-yellow-100 text-yellow-700 px-3 py-1.5 rounded-full font-bold">
-                <Flame className="h-5 w-5 fill-yellow-500 text-yellow-500 animate-pulse" />
+            
+            <div className="flex items-center gap-3 md:gap-6">
+              <div className="hidden sm:flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-2xl font-black border border-orange-200">
+                <Flame className="h-5 w-5 fill-orange-500 animate-pulse" />
                 <span>7 Day Streak</span>
               </div>
-              <div className="hidden md:flex items-center gap-2 bg-purple-100 text-purple-700 px-3 py-1.5 rounded-full font-bold">
-                <Trophy className="h-5 w-5 fill-purple-500 text-purple-500" />
+              <div className="hidden md:flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-2xl font-black border border-yellow-200">
+                <Zap className="h-5 w-5 fill-yellow-500 text-yellow-600" />
                 <span>2,450 XP</span>
               </div>
+              <Button variant="ghost" size="icon" className="rounded-2xl bg-white shadow-sm border relative">
+                <Bell className="h-5 w-5 text-muted-foreground" />
+                <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-white" />
+              </Button>
             </div>
           </header>
 
-          <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto animate-in fade-in duration-700">
-            {/* 1. Welcome Header */}
-            <section className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary to-accent p-10 md:p-14 text-white shadow-2xl border-4 border-white/20 group">
+          <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto animate-in fade-in duration-700 w-full">
+            
+            {/* 2. Hero Mission Banner */}
+            <section className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary to-accent p-8 md:p-12 text-white shadow-2xl border-4 border-white/20 group">
               <div className="relative z-10 max-w-2xl space-y-6">
                 <Badge variant="secondary" className="bg-white/20 text-white border-none px-6 py-2 backdrop-blur-md rounded-full font-black uppercase tracking-widest text-xs">
-                  Rank: Intermediate Explorer
+                  Active Quest: Mars Colonization
                 </Badge>
-                <h2 className="text-4xl md:text-7xl font-black font-headline tracking-tighter leading-none">
-                  Welcome back, <span className="text-accent italic">Explorer!</span> 🚀
+                <h2 className="text-4xl md:text-6xl font-black font-headline tracking-tighter leading-none">
+                  Your Journey Continues...
                 </h2>
-                <p className="text-xl opacity-90 font-medium max-w-md">
-                  Ready for today’s learning adventure? You're only 3 quests away from your next rank!
+                <p className="text-lg md:text-xl opacity-90 font-medium max-w-md">
+                  Complete today&apos;s missions to unlock the <span className="text-accent italic">"Space Pioneer"</span> badge!
                 </p>
-                <div className="flex flex-wrap gap-4 pt-4">
-                  <Button className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-16 px-12 text-xl shadow-xl shadow-black/10 transition-all active:scale-95">
-                    Resume Mission
-                  </Button>
-                  <Button variant="outline" className="border-2 border-white/50 text-white hover:bg-white/10 font-black rounded-2xl h-16 px-12 text-xl backdrop-blur-sm">
-                    Check Logs
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <Button className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl shadow-black/10 transition-all active:scale-95">
+                    Launch Mission
                   </Button>
                 </div>
               </div>
@@ -76,134 +96,62 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-              {/* 2. Learning Streak Card */}
-              <Card className="lg:col-span-1 rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden adventure-card-hover group">
-                <div className="bg-yellow-400 p-8 flex items-center justify-between group-hover:bg-yellow-500 transition-colors">
-                  <Flame className="h-14 w-14 text-white fill-white animate-pulse" />
-                  <div className="text-right">
-                    <div className="text-5xl font-black text-white">7</div>
-                    <div className="text-sm font-bold text-white/80 uppercase tracking-widest">Day Streak</div>
-                  </div>
-                </div>
-                <CardContent className="p-10 space-y-6">
-                  <p className="text-center font-bold text-muted-foreground italic text-lg">
-                    "Keep the streak alive! Learn something new today."
-                  </p>
-                  <div className="flex justify-between gap-2">
-                    {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
-                      <div key={i} className="flex flex-col items-center gap-2">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center text-xs font-black transition-all ${i < 4 ? 'bg-primary text-white shadow-lg scale-110' : 'bg-muted text-muted-foreground border-2 border-dashed'}`}>
-                          {i < 4 ? <CheckCircle2 className="h-5 w-5" /> : day}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <Button className="w-full h-14 rounded-2xl font-black bg-yellow-500 hover:bg-yellow-600 text-white border-none shadow-xl shadow-yellow-100 transition-all active:scale-95">
-                    Claim Daily Reward
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* 3. Progress Bar Section */}
-              <Card className="lg:col-span-2 rounded-[2.5rem] border-none shadow-xl bg-white adventure-card-hover p-10 flex flex-col justify-center space-y-8">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-2">
-                    <h3 className="text-3xl font-black text-foreground">Explorer Level 12</h3>
-                    <p className="text-primary font-bold text-lg">You’re leveling up your knowledge!</p>
-                  </div>
-                  <div className="h-20 w-20 bg-purple-100 rounded-[1.5rem] flex items-center justify-center">
-                    <Trophy className="h-10 w-10 text-purple-600 animate-bounce" />
-                  </div>
-                </div>
-                <div className="space-y-6">
-                  <div className="flex justify-between text-base font-black">
-                    <span className="text-muted-foreground">Progress to Level 13</span>
-                    <span className="text-primary">850 / 1000 XP</span>
-                  </div>
-                  <div className="h-8 w-full bg-muted rounded-full overflow-hidden shadow-inner border-4 border-white">
-                    <div className="h-full bg-gradient-to-r from-primary via-accent to-secondary transition-all duration-1000 ease-out" style={{ width: '85%' }} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-6 pt-4">
-                    <div className="bg-green-50 p-6 rounded-[2rem] flex items-center gap-4 border-2 border-green-100">
-                      <div className="h-12 w-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                        <CheckCircle2 className="h-6 w-6 text-green-600" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-green-600 uppercase tracking-widest">Modules Done</div>
-                        <div className="text-2xl font-black text-green-800">14</div>
-                      </div>
-                    </div>
-                    <div className="bg-blue-50 p-6 rounded-[2rem] flex items-center gap-4 border-2 border-blue-100">
-                      <div className="h-12 w-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                        <Sparkles className="h-6 w-6 text-blue-600" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-blue-600 uppercase tracking-widest">Badges Won</div>
-                        <div className="text-2xl font-black text-blue-800">8</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </div>
-
-            {/* 4. Daily Learning Plan */}
-            <section className="space-y-8 pt-6">
+            {/* 3. Daily Learning Adventure Section */}
+            <section className="space-y-8">
               <div className="flex items-center justify-between">
-                <h3 className="text-4xl font-black flex items-center gap-4 text-foreground">
-                  <Calendar className="h-10 w-10 text-primary" /> Daily Learning Plan
+                <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
+                  <Calendar className="h-8 w-8 text-primary" /> Daily Learning Adventure
                 </h3>
-                <Badge className="bg-accent text-white border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">Oct 24th</Badge>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                   { 
                     type: "Video Lesson", 
-                    title: "Black Holes Explained", 
-                    duration: "12m", 
+                    title: "The Physics of Skateboarding", 
                     icon: Video, 
                     color: "bg-blue-500",
-                    img: "https://picsum.photos/seed/blackhole/600/400"
+                    img: "https://picsum.photos/seed/skate/400/300",
+                    xp: "+150 XP"
                   },
                   { 
                     type: "Quiz Challenge", 
-                    title: "Ancient Egypt Trivia", 
-                    duration: "5m", 
+                    title: "Ancient Rome Trivia", 
                     icon: Gamepad2, 
                     color: "bg-purple-500",
-                    img: "https://picsum.photos/seed/egypt/600/400"
+                    img: "https://picsum.photos/seed/rome/400/300",
+                    xp: "+200 XP"
                   },
                   { 
                     type: "Curiosity Task", 
-                    title: "Refine: Photosynthesis", 
-                    duration: "8m", 
+                    title: "Why is the Sky Blue?", 
                     icon: Lightbulb, 
                     color: "bg-orange-500",
-                    img: "https://picsum.photos/seed/leaf/600/400"
+                    img: "https://picsum.photos/seed/sky/400/300",
+                    xp: "+100 XP"
+                  },
+                  { 
+                    type: "Learning Game", 
+                    title: "Math Dragon Battle", 
+                    icon: Zap, 
+                    color: "bg-green-500",
+                    img: "https://picsum.photos/seed/dragon/400/300",
+                    xp: "+250 XP"
                   },
                 ].map((plan, i) => (
                   <Card key={i} className="group overflow-hidden rounded-[2.5rem] border-none shadow-xl adventure-card-hover bg-white">
-                    <div className="relative h-56">
+                    <div className="relative h-44">
                       <Image src={plan.img} fill alt={plan.title} className="object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                      <div className="absolute top-6 left-6">
-                        <Badge className={`${plan.color} text-white border-none font-black px-4 py-1.5 rounded-full text-xs`}>{plan.type}</Badge>
-                      </div>
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                         <div className="bg-white/90 p-5 rounded-full shadow-2xl scale-0 group-hover:scale-100 transition-transform duration-300">
-                           <Play className="h-8 w-8 fill-primary text-primary" />
-                         </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      <div className="absolute top-4 left-4">
+                        <Badge className={`${plan.color} text-white border-none font-black px-3 py-1 rounded-full text-[10px]`}>{plan.type}</Badge>
                       </div>
                     </div>
-                    <CardContent className="p-8 space-y-6">
-                      <h4 className="text-2xl font-black group-hover:text-primary transition-colors">{plan.title}</h4>
+                    <CardContent className="p-6 space-y-4">
+                      <h4 className="text-xl font-black leading-tight group-hover:text-primary transition-colors h-12 line-clamp-2">{plan.title}</h4>
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-base text-muted-foreground font-bold">
-                          <Clock className="h-5 w-5 text-primary" /> {plan.duration}
-                        </div>
-                        <Button className="rounded-[1.2rem] font-black h-12 px-6 bg-primary/10 text-primary hover:bg-primary hover:text-white border-none transition-all group-hover:scale-105">
-                          Start Mission
+                        <span className="text-sm font-black text-primary">{plan.xp}</span>
+                        <Button size="sm" className="rounded-xl font-black h-9 px-4 bg-primary/10 text-primary hover:bg-primary hover:text-white border-none">
+                          Play
                         </Button>
                       </div>
                     </CardContent>
@@ -212,25 +160,94 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* 5. Quick Access Section */}
-            <section className="space-y-8 pt-6 pb-12">
-              <h3 className="text-4xl font-black flex items-center gap-4 text-foreground">
-                <Sparkles className="h-10 w-10 text-accent animate-spin-slow" /> Quick Access
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
-                {[
-                  { title: "AI Study Buddy", icon: MessageSquare, href: "/study-buddy", color: "bg-blue-500", delay: "delay-0" },
-                  { title: "Learning Hub", icon: Video, href: "/learning", color: "bg-teal-500", delay: "delay-75" },
-                  { title: "Quiz Arena", icon: Gamepad2, href: "/games", color: "bg-purple-500", delay: "delay-100" },
-                  { title: "Treasure Hunt", icon: MapIcon, href: "/treasure-hunt", color: "bg-orange-500", delay: "delay-150" },
-                  { title: "Curiosity Box", icon: Lightbulb, href: "/refiner", color: "bg-pink-500", delay: "delay-200" },
-                ].map((item) => (
-                  <Link href={item.href} key={item.title} className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${item.delay}`}>
-                    <Card className="h-full rounded-[2.5rem] border-none shadow-lg hover:shadow-2xl adventure-card-hover group cursor-pointer overflow-hidden text-center p-8 bg-white flex flex-col items-center justify-center gap-4">
-                      <div className={`h-20 w-20 rounded-[1.8rem] ${item.color} flex items-center justify-center text-white group-hover:rotate-12 group-hover:scale-110 transition-all shadow-xl shadow-black/5`}>
-                        <item.icon className="h-10 w-10" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+              {/* 4. Progress Tracker (Weekly Subject Progress) */}
+              <Card className="lg:col-span-2 rounded-[2.5rem] border-none shadow-xl bg-white p-8 space-y-8 overflow-hidden relative">
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="space-y-1">
+                    <h3 className="text-2xl font-black text-foreground flex items-center gap-2">
+                      <Target className="h-6 w-6 text-primary" /> Subject Mastery
+                    </h3>
+                    <p className="text-muted-foreground font-bold text-sm italic">You’re leveling up your knowledge!</p>
+                  </div>
+                  <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center">
+                    <TrendingUp className="h-7 w-7 text-primary" />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                  {[
+                    { subject: "Math", progress: 85, color: "bg-blue-500", icon: Zap },
+                    { subject: "Science", progress: 62, color: "bg-green-500", icon: Sparkles },
+                    { subject: "History", progress: 45, color: "bg-orange-500", icon: MapIcon },
+                    { subject: "Tech", progress: 92, color: "bg-purple-500", icon: Rocket },
+                  ].map((item) => (
+                    <div key={item.subject} className="space-y-3 p-4 bg-muted/30 rounded-3xl border border-muted">
+                      <div className="flex justify-between items-center font-black">
+                        <span className="flex items-center gap-2 text-sm">
+                          <item.icon className={`h-4 w-4 ${item.color.replace('bg-', 'text-')}`} />
+                          {item.subject}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{item.progress}%</span>
                       </div>
-                      <h4 className="font-black text-lg text-foreground tracking-tight">{item.title}</h4>
+                      <div className="h-3 w-full bg-white rounded-full overflow-hidden shadow-inner border border-muted">
+                        <div className={`h-full ${item.color} transition-all duration-1000 ease-out rounded-full`} style={{ width: `${item.progress}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-12 translate-x-12 blur-3xl" />
+              </Card>
+
+              {/* 5. Achievement & Badges Section */}
+              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8">
+                <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-xl font-black flex items-center gap-2 text-foreground">
+                    <Trophy className="h-6 w-6 text-yellow-500" /> Milestones
+                  </h3>
+                  <Badge variant="outline" className="border-yellow-200 text-yellow-700 font-bold bg-yellow-50">12 Won</Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  {[
+                    { id: 1, title: "Explorer", icon: Star, color: "bg-blue-100 text-blue-600" },
+                    { id: 2, title: "Speedster", icon: Zap, color: "bg-yellow-100 text-yellow-600" },
+                    { id: 3, title: "Brainiac", icon: Sparkles, color: "bg-purple-100 text-purple-600" },
+                    { id: 4, title: "Legend", icon: Trophy, color: "bg-orange-100 text-orange-600" },
+                  ].map((badge) => (
+                    <div key={badge.id} className="group relative flex flex-col items-center gap-2 p-4 rounded-3xl hover:bg-muted/50 transition-all border border-transparent hover:border-muted cursor-default">
+                      <div className={`h-16 w-16 rounded-2xl flex items-center justify-center shadow-md transition-transform group-hover:scale-110 ${badge.color}`}>
+                        <badge.icon className="h-8 w-8" />
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-center text-muted-foreground tracking-widest">{badge.title}</span>
+                    </div>
+                  ))}
+                </div>
+                <Button variant="ghost" className="w-full mt-6 rounded-2xl font-black text-primary gap-2 hover:bg-primary/5">
+                  View All Trophy Case <ChevronRight className="h-4 w-4" />
+                </Button>
+              </Card>
+            </div>
+
+            {/* 6. Quick Access Learning Hub Grid */}
+            <section className="space-y-8 pt-6 pb-12">
+              <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
+                <Sparkles className="h-8 w-8 text-accent animate-spin-slow" /> Quick Access Learning Hub
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                {[
+                  { title: "AI Study Buddy", icon: MessageSquare, href: "/study-buddy", color: "bg-blue-500" },
+                  { title: "Learning Hub", icon: Video, href: "/learning", color: "bg-teal-500" },
+                  { title: "Quiz Arena", icon: Gamepad2, href: "/games", color: "bg-purple-500" },
+                  { title: "Treasure Hunt", icon: MapIcon, href: "/treasure-hunt", color: "bg-orange-500" },
+                  { title: "Curiosity Box", icon: Lightbulb, href: "/refiner", color: "bg-pink-500" },
+                  { title: "Art Studio", icon: Palette, href: "/art-studio", color: "bg-indigo-500" },
+                ].map((item) => (
+                  <Link href={item.href} key={item.title} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <Card className="h-full rounded-[2.5rem] border-none shadow-lg hover:shadow-2xl adventure-card-hover group cursor-pointer overflow-hidden text-center p-6 bg-white flex flex-col items-center justify-center gap-3">
+                      <div className={`h-16 w-16 rounded-[1.5rem] ${item.color} flex items-center justify-center text-white group-hover:rotate-12 group-hover:scale-110 transition-all shadow-xl shadow-black/5`}>
+                        <item.icon className="h-8 w-8" />
+                      </div>
+                      <h4 className="font-black text-sm text-foreground tracking-tight leading-tight">{item.title}</h4>
                     </Card>
                   </Link>
                 ))}
