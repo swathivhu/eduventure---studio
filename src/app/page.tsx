@@ -1,10 +1,10 @@
 
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { doc } from "firebase/firestore"
-import { useUser, useFirestore, useDoc } from "@/firebase"
+import { doc, collection, query, limit } from "firebase/firestore"
+import { useUser, useFirestore, useDoc, useCollection } from "@/firebase"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent } from "@/components/ui/card"
@@ -35,15 +35,31 @@ import Image from "next/image"
 import { MissionPanel } from "@/components/mission/mission-panel"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 
+// Default data fallbacks for a resilient dashboard
+const DEFAULT_MISSIONS = [
+  { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
+  { id: "def-2", type: "Quiz Challenge", title: "Ancient Rome Trivia", icon: Gamepad2, color: "bg-purple-500", img: "https://picsum.photos/seed/rome/400/300", xp: "+200 XP" },
+  { id: "def-3", type: "Curiosity Task", title: "Why is the Sky Blue?", icon: Lightbulb, color: "bg-orange-500", img: "https://picsum.photos/seed/sky/400/300", xp: "+100 XP" },
+  { id: "def-4", type: "Learning Game", title: "Math Dragon Battle", icon: Zap, color: "bg-green-500", img: "https://picsum.photos/seed/dragon/400/300", xp: "+250 XP" },
+]
+
 export default function Dashboard() {
   const { user, loading: authLoading } = useUser()
   const db = useFirestore()
   const router = useRouter()
   const [missionOpen, setMissionOpen] = useState(false)
 
-  // Check if user has a profile
-  const userRef = user ? doc(db, "users", user.uid) : null
+  // Profile data
+  const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
+
+  // Secondary dashboard data (missions/videos)
+  // We use useCollection but we don't block the UI with its loading state
+  const missionsQuery = useMemo(() => collection(db, "missions"), [db])
+  const { data: dbMissions, loading: missionsLoading } = useCollection(missionsQuery)
+
+  const videosQuery = useMemo(() => query(collection(db, "videos"), limit(3)), [db])
+  const { data: dbVideos } = useCollection(videosQuery)
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -52,6 +68,12 @@ export default function Dashboard() {
       router.push("/onboarding")
     }
   }, [user, authLoading, profile, profileLoading, router])
+
+  // Displayed content logic: Prioritize DB data, fallback to defaults
+  const displayMissions = useMemo(() => {
+    if (dbMissions && dbMissions.length > 0) return dbMissions
+    return DEFAULT_MISSIONS
+  }, [dbMissions])
 
   if (authLoading || profileLoading) {
     return (
@@ -121,35 +143,39 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="absolute right-0 bottom-0 top-0 w-1/3 hidden lg:block opacity-20 group-hover:opacity-40 transition-opacity">
-                <Rocket className="w-full h-full p-12 rotate-12 animate-float" />
+                <Rocket className="w-full h-full p-12 rotate-12" />
               </div>
             </section>
 
+            {/* Daily Adventure Section - Dynamic with Fallbacks */}
             <section className="space-y-8">
               <div className="flex items-center justify-between">
                 <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
                   <Calendar className="h-8 w-8 text-primary" /> Daily Learning Adventure
                 </h3>
+                {missionsLoading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  { type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
-                  { type: "Quiz Challenge", title: "Ancient Rome Trivia", icon: Gamepad2, color: "bg-purple-500", img: "https://picsum.photos/seed/rome/400/300", xp: "+200 XP" },
-                  { type: "Curiosity Task", title: "Why is the Sky Blue?", icon: Lightbulb, color: "bg-orange-500", img: "https://picsum.photos/seed/sky/400/300", xp: "+100 XP" },
-                  { type: "Learning Game", title: "Math Dragon Battle", icon: Zap, color: "bg-green-500", img: "https://picsum.photos/seed/dragon/400/300", xp: "+250 XP" },
-                ].map((plan, i) => (
-                  <Card key={i} className="group overflow-hidden rounded-[2.5rem] border-none shadow-xl adventure-card-hover bg-white">
+                {displayMissions.slice(0, 4).map((plan: any, i: number) => (
+                  <Card key={plan.id || i} className="group overflow-hidden rounded-[2.5rem] border-none shadow-xl adventure-card-hover bg-white">
                     <div className="relative h-44">
-                      <Image src={plan.img} fill alt={plan.title} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <Image 
+                        src={plan.img || plan.imageUrl || "https://picsum.photos/seed/edu/400/300"} 
+                        fill 
+                        alt={plan.title} 
+                        className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                      />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                       <div className="absolute top-4 left-4">
-                        <Badge className={`${plan.color} text-white border-none font-black px-3 py-1 rounded-full text-[10px]`}>{plan.type}</Badge>
+                        <Badge className={`${plan.color || 'bg-primary'} text-white border-none font-black px-3 py-1 rounded-full text-[10px]`}>
+                          {plan.type}
+                        </Badge>
                       </div>
                     </div>
                     <CardContent className="p-6 space-y-4">
                       <h4 className="text-xl font-black leading-tight group-hover:text-primary transition-colors h-12 line-clamp-2">{plan.title}</h4>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-black text-primary">{plan.xp}</span>
+                        <span className="text-sm font-black text-primary">{plan.xp || '+100 XP'}</span>
                         <Button size="sm" className="rounded-xl font-black h-9 px-4 bg-primary/10 text-primary hover:bg-primary hover:text-white border-none">
                           Play
                         </Button>

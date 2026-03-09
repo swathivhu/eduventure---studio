@@ -16,7 +16,8 @@
         "streak": { "type": "number" },
         "missionsCompleted": { "type": "number" },
         "avatarUrl": { "type": "string" },
-        "preferredLanguage": { "type": "string" }
+        "preferredLanguage": { "type": "string" },
+        "learningMode": { "type": "string" }
       },
       "required": ["uid", "role"]
     },
@@ -81,6 +82,21 @@
         }
       },
       "required": ["title", "subject", "questions"]
+    },
+    "Mission": {
+      "title": "Learning Mission",
+      "description": "A curated set of tasks for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "xp": { "type": "number" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["title", "type"]
     }
   },
   "auth": {
@@ -98,6 +114,14 @@
     "/user_achievements/{id}": {
       "schema": { "$ref": "#/backend/entities/UserAchievement" },
       "description": "Link between users and their earned badges."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/backend/entities/Video" },
+      "description": "Educational video lessons."
+    },
+    "/missions/{missionId}": {
+      "schema": { "$ref": "#/backend/entities/Mission" },
+      "description": "Active learning missions for the community."
     }
   }
 }
