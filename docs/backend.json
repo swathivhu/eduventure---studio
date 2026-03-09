@@ -1,0 +1,75 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about a student or parent user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["student", "parent"] },
+        "xp": { "type": "number", "description": "Total experience points earned." },
+        "level": { "type": "number" },
+        "streak": { "type": "number" },
+        "avatarUrl": { "type": "string" }
+      },
+      "required": ["uid", "role"]
+    },
+    "TimetableEntry": {
+      "title": "Timetable Entry",
+      "description": "A scheduled learning task for the week.",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
+        "time": { "type": "string", "description": "e.g., 09:00 AM" },
+        "subject": { "type": "string" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["day", "time", "subject"]
+    },
+    "ProgressItem": {
+      "title": "Progress Item",
+      "description": "A completed lesson, quiz, or activity.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string" },
+        "type": { "type": "string", "enum": ["video", "quiz", "game", "treasure_hunt"] },
+        "score": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Artwork": {
+      "title": "Artwork",
+      "description": "A drawing or design saved by the student.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "dataUri": { "type": "string", "description": "Base64 encoded image data." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "Root user profile document."
+    },
+    "/users/{userId}/timetable/{entryId}": {
+      "schema": { "$ref": "#/backend/entities/TimetableEntry" },
+      "description": "Student's weekly study schedule."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/backend/entities/ProgressItem" },
+      "description": "Log of completed learning activities."
+    },
+    "/users/{userId}/artworks/{artworkId}": {
+      "schema": { "$ref": "#/backend/entities/Artwork" },
+      "description": "Collection of student-created designs."
+    }
+  }
+}

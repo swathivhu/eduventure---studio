@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -44,7 +45,7 @@ const navItems = [
 ]
 
 const accountItems = [
-  { title: "My Planner", icon: Calendar, href: "/planner" },
+  { title: "Mission Planner", icon: Calendar, href: "/planner" },
   { title: "Achievements", icon: Trophy, href: "/achievements" },
   { title: "Streaks", icon: Flame, href: "/streaks" },
   { title: "Parent Portal", icon: ShieldCheck, href: "/parent" },
@@ -56,8 +57,8 @@ export function AppSidebar() {
   return (
     <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader className="p-4 flex flex-row items-center gap-2">
-        <div className="bg-accent rounded-xl p-2 animate-float">
-          <Compass className="h-6 w-6 text-primary-foreground" />
+        <div className="bg-white rounded-xl p-2 animate-float shadow-lg">
+          <Compass className="h-6 w-6 text-primary" />
         </div>
         <span className="font-bold text-xl tracking-tight text-white group-data-[collapsible=icon]:hidden">
           EduVenture AI
@@ -65,7 +66,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-primary-foreground/70">Adventure Map</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-primary-foreground/70 uppercase tracking-widest text-[10px] font-black">Adventure Map</SidebarGroupLabel>
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.title}>
@@ -73,11 +74,11 @@ export function AppSidebar() {
                   asChild 
                   isActive={pathname === item.href}
                   tooltip={item.title}
-                  className="hover:bg-sidebar-accent transition-colors"
+                  className="hover:bg-sidebar-accent transition-colors py-6"
                 >
                   <Link href={item.href}>
                     <item.icon className="h-5 w-5" />
-                    <span className="font-medium">{item.title}</span>
+                    <span className="font-bold">{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -86,7 +87,7 @@ export function AppSidebar() {
         </SidebarGroup>
         
         <SidebarGroup>
-          <SidebarGroupLabel className="text-primary-foreground/70">Personal Gear</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-primary-foreground/70 uppercase tracking-widest text-[10px] font-black">Personal Gear</SidebarGroupLabel>
           <SidebarMenu>
             {accountItems.map((item) => (
               <SidebarMenuItem key={item.title}>
@@ -94,11 +95,11 @@ export function AppSidebar() {
                   asChild 
                   isActive={pathname === item.href}
                   tooltip={item.title}
-                  className="hover:bg-sidebar-accent transition-colors"
+                  className="hover:bg-sidebar-accent transition-colors py-6"
                 >
                   <Link href={item.href}>
                     <item.icon className="h-5 w-5" />
-                    <span className="font-medium">{item.title}</span>
+                    <span className="font-bold">{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -107,14 +108,14 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-4">
-        <div className="flex items-center gap-3 p-2 bg-sidebar-accent rounded-xl group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent">
-          <Avatar className="h-9 w-9 border-2 border-accent">
+        <div className="flex items-center gap-3 p-3 bg-white/10 rounded-2xl group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent border border-white/10 backdrop-blur-sm">
+          <Avatar className="h-9 w-9 border-2 border-white shadow-sm">
             <AvatarImage src="https://picsum.photos/seed/student-1/100/100" />
             <AvatarFallback>EV</AvatarFallback>
           </Avatar>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-bold">Alex Explorer</span>
-            <span className="text-xs text-primary-foreground/70">Level 12 • Hero</span>
+            <span className="text-sm font-black text-white">Alex Explorer</span>
+            <span className="text-[10px] font-black text-white/70 uppercase tracking-tighter">Level 12 • Grand Scholar</span>
           </div>
         </div>
       </SidebarFooter>
