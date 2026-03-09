@@ -102,6 +102,29 @@
         "completedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "TreasureHunt": {
+      "title": "Treasure Hunt Clue",
+      "description": "A stage in the knowledge treasure hunt.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "stage": { "type": "number" },
+        "clue": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" },
+        "hint": { "type": "string" },
+        "rewardBadge": { "type": "string" }
+      }
+    },
+    "UserTreasureProgress": {
+      "title": "User Treasure Progress",
+      "description": "Tracking stages completed in the treasure hunt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "completedStages": { "type": "array", "items": { "type": "number" } }
+      }
+    },
     "Notification": {
       "title": "Notification",
       "description": "A student reminder or system alert.",
@@ -140,6 +163,10 @@
     "/users/{userId}/curiosity_progress/{progressId}": {
       "schema": { "$ref": "#/backend/entities/UserCuriosityProgress" },
       "description": "User specific curiosity task history."
+    },
+    "/treasure_hunts/{huntId}": {
+      "schema": { "$ref": "#/backend/entities/TreasureHunt" },
+      "description": "Treasure hunt clue definitions."
     }
   }
 }
