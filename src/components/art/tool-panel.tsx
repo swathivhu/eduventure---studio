@@ -11,7 +11,10 @@ import {
   Star, 
   Triangle,
   Stamp,
-  Trash2
+  Trash2,
+  Type,
+  PaintBucket,
+  Minus
 } from "lucide-react"
 import {
   Tooltip,
@@ -20,6 +23,7 @@ import {
   TooltipTrigger
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { motion } from "framer-motion"
 
 interface ToolPanelProps {
   activeTool: string
@@ -31,51 +35,70 @@ const TOOLS = [
   { id: 'pencil', icon: Pencil, label: 'Pencil' },
   { id: 'brush', icon: Brush, label: 'Brush' },
   { id: 'eraser', icon: Eraser, label: 'Eraser' },
+  { id: 'line', icon: Minus, label: 'Line Tool' },
   { id: 'rect', icon: Square, label: 'Rectangle' },
   { id: 'circle', icon: Circle, label: 'Circle' },
   { id: 'triangle', icon: Triangle, label: 'Triangle' },
   { id: 'star', icon: Star, label: 'Star' },
+  { id: 'fill', icon: PaintBucket, label: 'Fill Bucket' },
   { id: 'stamp', icon: Stamp, label: 'Sticker Stamp' },
+  { id: 'text', icon: Type, label: 'Text Tool' },
 ]
 
 export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps) {
   return (
-    <div className="flex lg:flex-col gap-3 p-3 bg-white rounded-[2rem] shadow-xl border-none h-fit">
-      <TooltipProvider>
-        {TOOLS.map((t) => (
-          <Tooltip key={t.id}>
-            <TooltipTrigger asChild>
-              <Button 
-                variant={activeTool === t.id ? 'default' : 'ghost'} 
-                size="icon" 
-                className={cn(
-                  "h-12 w-12 rounded-2xl transition-all",
-                  activeTool === t.id ? "bg-indigo-600 scale-110 shadow-lg text-white" : "hover:bg-indigo-50"
-                )}
-                onClick={() => onToolChange(t.id)}
-              >
-                <t.icon className="h-6 w-6" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p className="font-bold">{t.label}</p>
-            </TooltipContent>
-          </Tooltip>
-        ))}
-        <div className="h-px bg-muted w-full my-1 hidden lg:block" />
+    <div className="flex lg:flex-col gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-white h-fit sticky top-24">
+      <TooltipProvider delayDuration={0}>
+        <div className="flex lg:flex-col gap-2">
+          {TOOLS.map((t) => (
+            <Tooltip key={t.id}>
+              <TooltipTrigger asChild>
+                <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                  <Button 
+                    variant={activeTool === t.id ? 'default' : 'ghost'} 
+                    size="icon" 
+                    className={cn(
+                      "h-12 w-12 rounded-2xl transition-all relative overflow-hidden",
+                      activeTool === t.id 
+                        ? "bg-indigo-600 shadow-[0_8px_20px_rgba(79,70,229,0.3)] text-white scale-110" 
+                        : "hover:bg-indigo-50 text-indigo-900/60"
+                    )}
+                    onClick={() => onToolChange(t.id)}
+                  >
+                    <t.icon className="h-5 w-5" />
+                    {activeTool === t.id && (
+                      <motion.div 
+                        layoutId="active-glow"
+                        className="absolute inset-0 bg-white/10"
+                      />
+                    )}
+                  </Button>
+                </motion.div>
+              </TooltipTrigger>
+              <TooltipContent side="right" className="bg-indigo-950 text-white border-none font-bold rounded-xl px-4 py-2">
+                <p>{t.label}</p>
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+        
+        <div className="h-px bg-indigo-50 w-full my-2 hidden lg:block" />
+        
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="h-12 w-12 rounded-2xl hover:bg-red-50 text-red-500"
-              onClick={onClear}
-            >
-              <Trash2 className="h-6 w-6" />
-            </Button>
+            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-12 w-12 rounded-2xl hover:bg-red-50 text-red-500/60 hover:text-red-600 transition-colors"
+                onClick={onClear}
+              >
+                <Trash2 className="h-5 w-5" />
+              </Button>
+            </motion.div>
           </TooltipTrigger>
-          <TooltipContent side="right">
-            <p className="font-bold text-red-500">Clear Canvas</p>
+          <TooltipContent side="right" className="bg-red-600 text-white border-none font-bold rounded-xl px-4 py-2">
+            <p>Clear Canvas</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

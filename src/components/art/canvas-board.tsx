@@ -4,7 +4,7 @@ import React, { useRef, useEffect, useState, forwardRef, useImperativeHandle } f
 import { cn } from "@/lib/utils"
 
 interface CanvasBoardProps {
-  tool: 'pencil' | 'brush' | 'eraser' | 'rect' | 'circle' | 'star' | 'triangle' | 'stamp'
+  tool: 'pencil' | 'brush' | 'eraser' | 'rect' | 'circle' | 'star' | 'triangle' | 'stamp' | 'line' | 'fill' | 'text'
   color: string
   size: number
   stampEmoji?: string
@@ -87,19 +87,25 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const rect = canvas.getBoundingClientRect()
-    canvas.width = rect.width * 2
-    canvas.height = rect.height * 2
-    
-    const context = canvas.getContext("2d")
-    if (!context) return
-    context.scale(2, 2)
-    context.lineCap = "round"
-    context.lineJoin = "round"
-    contextRef.current = context
+    const handleResize = () => {
+      const rect = canvas.getBoundingClientRect()
+      canvas.width = rect.width * 2
+      canvas.height = rect.height * 2
+      
+      const context = canvas.getContext("2d")
+      if (!context) return
+      context.scale(2, 2)
+      context.lineCap = "round"
+      context.lineJoin = "round"
+      contextRef.current = context
 
-    context.fillStyle = "white"
-    context.fillRect(0, 0, canvas.width, canvas.height)
+      context.fillStyle = "white"
+      context.fillRect(0, 0, canvas.width, canvas.height)
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   const getCoordinates = (event: any) => {
@@ -118,7 +124,7 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     const { x, y } = getCoordinates(event.nativeEvent)
     setStartPos({ x, y })
     
-    if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') {
+    if (['pencil', 'brush', 'eraser'].includes(tool)) {
       contextRef.current?.beginPath()
       contextRef.current?.moveTo(x, y)
       setIsDrawing(true)
@@ -141,7 +147,7 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
   }
 
   const endDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing && !['rect', 'circle', 'star', 'triangle'].includes(tool)) return
+    if (!isDrawing && !['rect', 'circle', 'star', 'triangle', 'line'].includes(tool)) return
     
     const { x, y } = getCoordinates(event.nativeEvent)
     const ctx = contextRef.current
@@ -150,11 +156,23 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       else if (tool === 'circle') drawCircle(startPos.x, startPos.y, x, y)
       else if (tool === 'star') drawStar(x, y, size * 2, size, 5)
       else if (tool === 'triangle') drawTriangle(startPos.x, startPos.y, x, y)
+      else if (tool === 'line') drawLine(startPos.x, startPos.y, x, y)
       
       ctx.closePath()
       onSaveHistory(canvasRef.current?.toDataURL() || "")
     }
     setIsDrawing(false)
+  }
+
+  const drawLine = (x1: number, y1: number, x2: number, y2: number) => {
+    const ctx = contextRef.current
+    if (!ctx) return
+    ctx.beginPath()
+    ctx.moveTo(x1, y1)
+    ctx.lineTo(x2, y2)
+    ctx.strokeStyle = color
+    ctx.lineWidth = size
+    ctx.stroke()
   }
 
   const drawRect = (x1: number, y1: number, x2: number, y2: number) => {
@@ -237,7 +255,7 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       onTouchStart={startDrawing}
       onTouchMove={draw}
       onTouchEnd={endDrawing}
-      className={cn("w-full h-full touch-none", className)}
+      className={cn("w-full h-full touch-none relative z-10", className)}
     />
   )
 })
