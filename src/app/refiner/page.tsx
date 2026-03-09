@@ -319,6 +319,12 @@ export default function CuriosityBox() {
               <SheetContent side="right" className="sm:max-w-2xl bg-white p-0 overflow-y-auto border-none">
                 {selectedSpark && (
                   <div className="flex flex-col h-full">
+                    {/* Accessibility headers */}
+                    <SheetHeader className="sr-only">
+                      <SheetTitle>{selectedSpark.title}</SheetTitle>
+                      <SheetDescription>{selectedSpark.description}</SheetDescription>
+                    </SheetHeader>
+
                     <div className="relative h-[300px] w-full">
                       <Image src={selectedSpark.img} fill alt={selectedSpark.title} className="object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
