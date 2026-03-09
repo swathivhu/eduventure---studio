@@ -39,6 +39,41 @@
       },
       "required": ["title", "subject", "videoUrl"]
     },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A collection of questions for a specific subject.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["title", "subject", "questions"]
+    },
+    "UserQuizResult": {
+      "title": "User Quiz Result",
+      "description": "Performance data for a user on a specific quiz.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "quizId": { "type": "string" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Notification": {
       "title": "Notification",
       "description": "A student reminder or system alert.",
@@ -135,6 +170,14 @@
     "/videos/{videoId}": {
       "schema": { "$ref": "#/backend/entities/Video" },
       "description": "Educational video lessons."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/backend/entities/Quiz" },
+      "description": "Subject quizzes."
+    },
+    "/users/{userId}/quiz_results/{resultId}": {
+      "schema": { "$ref": "#/backend/entities/UserQuizResult" },
+      "description": "User specific quiz performance."
     },
     "/users/{userId}/notifications/{notificationId}": {
       "schema": { "$ref": "#/backend/entities/Notification" },

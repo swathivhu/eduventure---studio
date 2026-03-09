@@ -1,6 +1,8 @@
+
 "use client"
 
 import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -113,6 +115,11 @@ const quizChallenges = [
 
 export default function GamesArena() {
   const [activeTab, setActiveTab] = useState("games")
+  const router = useRouter()
+
+  const handleStartQuiz = (quizId: string) => {
+    router.push(`/games/quiz/${quizId}`)
+  }
 
   return (
     <SidebarProvider>
@@ -182,7 +189,6 @@ export default function GamesArena() {
                           fill 
                           alt={game.title} 
                           className="object-cover transition-transform group-hover:scale-110"
-                          data-ai-hint="learning game"
                         />
                         <div className={`absolute top-4 left-4 h-10 w-10 rounded-xl ${game.color} flex items-center justify-center text-white shadow-lg`}>
                           <game.icon className="h-6 w-6" />
@@ -203,7 +209,7 @@ export default function GamesArena() {
                             <span className="font-black text-sm">{game.xp} XP</span>
                           </div>
                           <Button className="rounded-xl font-bold gap-2 group-hover:translate-x-1 transition-transform">
-                            Start Game <ChevronRight className="h-4 w-4" />
+                            Play Game <ChevronRight className="h-4 w-4" />
                           </Button>
                         </div>
                       </CardContent>
@@ -235,7 +241,12 @@ export default function GamesArena() {
                           <div className="flex items-center gap-1 text-xs font-bold text-yellow-600">
                             <Star className="h-3 w-3 fill-yellow-600" /> {quiz.rating}
                           </div>
-                          <Button size="sm" variant="outline" className="rounded-lg h-8 px-3 font-bold text-xs hover:bg-primary hover:text-white transition-all">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="rounded-lg h-8 px-3 font-bold text-xs hover:bg-primary hover:text-white transition-all"
+                            onClick={() => handleStartQuiz(quiz.id)}
+                          >
                             Battle
                           </Button>
                         </div>
