@@ -34,6 +34,7 @@ import {
 import Link from "next/link"
 import Image from "next/image"
 import { MissionPanel } from "@/components/mission/mission-panel"
+import { NotificationBell } from "@/components/notifications/notification-bell"
 
 export default function Dashboard() {
   const [missionOpen, setMissionOpen] = useState(false)
@@ -68,10 +69,7 @@ export default function Dashboard() {
                 <Zap className="h-5 w-5 fill-yellow-500 text-yellow-600" />
                 <span>2,450 XP</span>
               </div>
-              <Button variant="ghost" size="icon" className="rounded-2xl bg-white shadow-sm border relative">
-                <Bell className="h-5 w-5 text-muted-foreground" />
-                <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-white" />
-              </Button>
+              <NotificationBell />
             </div>
           </header>
 
