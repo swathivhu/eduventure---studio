@@ -283,7 +283,7 @@ export default function ArtStudio() {
                   <AccordionTrigger className="hover:no-underline py-6 group">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 group-hover:scale-110 transition-transform">
-                        <Stamp className="h-4 w-4" /> Stickers</span>
+                        <Stamp className="h-4 w-4" />
                       </div>
                       <span className="text-sm font-black uppercase tracking-widest text-orange-950">Stickers</span>
                     </div>
