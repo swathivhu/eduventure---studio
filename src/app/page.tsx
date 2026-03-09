@@ -27,7 +27,8 @@ import {
   Target,
   Zap,
   TrendingUp,
-  Loader2
+  Loader2,
+  Trophy
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -110,7 +111,7 @@ export default function Dashboard() {
                 <p className="text-lg md:text-xl opacity-90 font-medium max-w-md">
                   Complete today's missions to unlock the <span className="text-accent italic">"Space Pioneer"</span> badge!
                 </p>
-                <div className="flex flex-wrap gap-4 pt-2">
+                <div className="flex wrap gap-4 pt-2">
                   <Button 
                     className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl shadow-black/10 transition-all active:scale-95"
                     onClick={() => setMissionOpen(true)}
