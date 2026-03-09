@@ -23,6 +23,22 @@
       },
       "required": ["uid", "role"]
     },
+    "Video": {
+      "title": "Video Lesson",
+      "description": "Information about an educational video.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "duration": { "type": "string" },
+        "xpValue": { "type": "number" }
+      },
+      "required": ["title", "subject", "videoUrl"]
+    },
     "Notification": {
       "title": "Notification",
       "description": "A student reminder or system alert.",
@@ -115,6 +131,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/backend/entities/UserProfile" },
       "description": "Root user profile document."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/backend/entities/Video" },
+      "description": "Educational video lessons."
     },
     "/users/{userId}/notifications/{notificationId}": {
       "schema": { "$ref": "#/backend/entities/Notification" },

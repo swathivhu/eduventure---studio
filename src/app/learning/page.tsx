@@ -1,6 +1,8 @@
+
 "use client"
 
 import React, { useState } from "react"
+import Link from "next/link"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent } from "@/components/ui/card"
@@ -35,7 +37,7 @@ const subjects = [
 
 const videoModules = [
   { 
-    id: 1, 
+    id: "math-1", 
     title: "The Mystery of Prime Numbers", 
     subject: "Math", 
     duration: "15m", 
@@ -44,7 +46,7 @@ const videoModules = [
     img: "https://picsum.photos/seed/math-1/600/400" 
   },
   { 
-    id: 2, 
+    id: "science-1", 
     title: "Quantum Physics for Kids", 
     subject: "Science", 
     duration: "22m", 
@@ -53,7 +55,7 @@ const videoModules = [
     img: "https://picsum.photos/seed/science-1/600/400" 
   },
   { 
-    id: 3, 
+    id: "english-1", 
     title: "Mastering Storytelling", 
     subject: "English", 
     duration: "18m", 
@@ -62,7 +64,7 @@ const videoModules = [
     img: "https://picsum.photos/seed/english-1/600/400" 
   },
   { 
-    id: 4, 
+    id: "tech-1", 
     title: "Robotics and the Future", 
     subject: "Technology", 
     duration: "25m", 
@@ -71,7 +73,7 @@ const videoModules = [
     img: "https://picsum.photos/seed/tech-1/600/400" 
   },
   { 
-    id: 5, 
+    id: "space-1", 
     title: "Journey to the Black Hole", 
     subject: "Space & Nature", 
     duration: "30m", 
@@ -80,7 +82,7 @@ const videoModules = [
     img: "https://picsum.photos/seed/space-1/600/400" 
   },
   { 
-    id: 6, 
+    id: "nature-1", 
     title: "Photosynthesis Explained", 
     subject: "Science", 
     duration: "12m", 
@@ -159,29 +161,31 @@ export default function LearningHub() {
             {/* 3. Featured Player / Hero Area */}
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               <div className="lg:col-span-2">
-                <Card className="group overflow-hidden rounded-[3rem] border-none shadow-2xl relative aspect-video bg-black cursor-pointer adventure-card-hover">
-                  <Image 
-                    src="https://picsum.photos/seed/featured-vid/1200/800" 
-                    fill 
-                    alt="Featured Lesson" 
-                    className="object-cover opacity-70 transition-transform duration-1000 group-hover:scale-105"
-                    data-ai-hint="space adventure"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="h-24 w-24 rounded-full bg-white/20 backdrop-blur-xl border-4 border-white/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all shadow-2xl">
-                      <Play className="h-10 w-10 fill-white text-white translate-x-1" />
+                <Link href="/learning/space-1">
+                  <Card className="group overflow-hidden rounded-[3rem] border-none shadow-2xl relative aspect-video bg-black cursor-pointer adventure-card-hover">
+                    <Image 
+                      src="https://picsum.photos/seed/featured-vid/1200/800" 
+                      fill 
+                      alt="Featured Lesson" 
+                      className="object-cover opacity-70 transition-transform duration-1000 group-hover:scale-105"
+                      data-ai-hint="space adventure"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="h-24 w-24 rounded-full bg-white/20 backdrop-blur-xl border-4 border-white/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all shadow-2xl">
+                        <Play className="h-10 w-10 fill-white text-white translate-x-1" />
+                      </div>
                     </div>
-                  </div>
-                  <div className="absolute bottom-0 left-0 p-12 text-white space-y-6">
-                    <Badge className="bg-accent text-white border-none font-black px-6 py-2 rounded-full uppercase tracking-widest text-xs">New Mission</Badge>
-                    <h2 className="text-4xl md:text-5xl font-black leading-tight max-w-2xl tracking-tighter">Deep Space Exploration: Life Beyond Earth?</h2>
-                    <div className="flex items-center gap-8 opacity-90 font-black uppercase tracking-widest text-sm">
-                      <span className="flex items-center gap-3"><Clock className="h-5 w-5 text-accent" /> 45 minutes</span>
-                      <span className="flex items-center gap-3"><Beaker className="h-5 w-5 text-accent" /> Science & Space</span>
+                    <div className="absolute bottom-0 left-0 p-12 text-white space-y-6">
+                      <Badge className="bg-accent text-white border-none font-black px-6 py-2 rounded-full uppercase tracking-widest text-xs">New Mission</Badge>
+                      <h2 className="text-4xl md:text-5xl font-black leading-tight max-w-2xl tracking-tighter">Deep Space Exploration: Life Beyond Earth?</h2>
+                      <div className="flex items-center gap-8 opacity-90 font-black uppercase tracking-widest text-sm">
+                        <span className="flex items-center gap-3"><Clock className="h-5 w-5 text-accent" /> 45 minutes</span>
+                        <span className="flex items-center gap-3"><Beaker className="h-5 w-5 text-accent" /> Science & Space</span>
+                      </div>
                     </div>
-                  </div>
-                </Card>
+                  </Card>
+                </Link>
               </div>
 
               {/* 4. AI Recommended Sidebar */}
@@ -193,26 +197,28 @@ export default function LearningHub() {
                 </div>
                 <div className="space-y-6">
                   {videoModules.slice(0, 3).map((video) => (
-                    <Card key={video.id} className="rounded-[2.5rem] border-none shadow-lg adventure-card-hover overflow-hidden cursor-pointer bg-white group">
-                      <div className="flex p-4 gap-6">
-                        <div className="relative h-28 w-40 shrink-0 rounded-3xl overflow-hidden">
-                          <Image src={video.img} fill alt={video.title} className="object-cover group-hover:scale-110 transition-transform duration-500" />
-                          <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Play className="h-8 w-8 fill-white text-white scale-75 group-hover:scale-100 transition-transform" />
+                    <Link key={video.id} href={`/learning/${video.id}`}>
+                      <Card className="rounded-[2.5rem] border-none shadow-lg adventure-card-hover overflow-hidden cursor-pointer bg-white group mb-4">
+                        <div className="flex p-4 gap-6">
+                          <div className="relative h-28 w-40 shrink-0 rounded-3xl overflow-hidden">
+                            <Image src={video.img} fill alt={video.title} className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                            <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Play className="h-8 w-8 fill-white text-white scale-75 group-hover:scale-100 transition-transform" />
+                            </div>
+                          </div>
+                          <div className="flex-1 flex flex-col justify-center space-y-3">
+                            <h4 className="font-black text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">{video.title}</h4>
+                            <div className="flex items-center justify-between text-[11px] font-black uppercase text-muted-foreground tracking-widest">
+                              <span className="text-primary">{video.subject}</span>
+                              <span>{video.duration}</span>
+                            </div>
+                            <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-accent transition-all duration-1000" style={{ width: `${video.progress}%` }} />
+                            </div>
                           </div>
                         </div>
-                        <div className="flex-1 flex flex-col justify-center space-y-3">
-                          <h4 className="font-black text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">{video.title}</h4>
-                          <div className="flex items-center justify-between text-[11px] font-black uppercase text-muted-foreground tracking-widest">
-                            <span className="text-primary">{video.subject}</span>
-                            <span>{video.duration}</span>
-                          </div>
-                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                            <div className="h-full bg-accent transition-all duration-1000" style={{ width: `${video.progress}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
+                      </Card>
+                    </Link>
                   ))}
                 </div>
                 <Button variant="ghost" className="w-full h-14 rounded-2xl text-primary font-black text-lg gap-3 hover:bg-primary/5 transition-all">
@@ -242,9 +248,9 @@ export default function LearningHub() {
                         </Badge>
                       </div>
                       <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="bg-white p-6 rounded-full shadow-2xl scale-0 group-hover:scale-100 transition-transform duration-500">
+                        <Link href={`/learning/${video.id}`} className="bg-white p-6 rounded-full shadow-2xl scale-0 group-hover:scale-100 transition-transform duration-500">
                           <Play className="h-10 w-10 fill-primary text-primary translate-x-1" />
-                        </div>
+                        </Link>
                       </div>
                       {video.progress > 0 && (
                         <div className="absolute bottom-0 left-0 right-0 h-2 bg-black/20">
@@ -279,8 +285,10 @@ export default function LearningHub() {
                             <CheckCircle2 className="h-4 w-4" /> COMPLETED
                           </Badge>
                         ) : (
-                          <Button variant="default" className="rounded-2xl font-black text-sm h-12 px-8 shadow-xl shadow-primary/20 hover:scale-105 active:scale-95">
-                            {video.progress > 0 ? 'CONTINUE' : 'START NOW'}
+                          <Button asChild variant="default" className="rounded-2xl font-black text-sm h-12 px-8 shadow-xl shadow-primary/20 hover:scale-105 active:scale-95">
+                            <Link href={`/learning/${video.id}`}>
+                              {video.progress > 0 ? 'CONTINUE' : 'START NOW'}
+                            </Link>
                           </Button>
                         )}
                       </div>
