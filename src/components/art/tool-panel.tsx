@@ -9,9 +9,9 @@ import {
   Square, 
   Circle, 
   Star, 
+  Triangle,
   Stamp,
-  Trash2,
-  Type
+  Trash2
 } from "lucide-react"
 import {
   Tooltip,
@@ -33,6 +33,7 @@ const TOOLS = [
   { id: 'eraser', icon: Eraser, label: 'Eraser' },
   { id: 'rect', icon: Square, label: 'Rectangle' },
   { id: 'circle', icon: Circle, label: 'Circle' },
+  { id: 'triangle', icon: Triangle, label: 'Triangle' },
   { id: 'star', icon: Star, label: 'Star' },
   { id: 'stamp', icon: Stamp, label: 'Sticker Stamp' },
 ]

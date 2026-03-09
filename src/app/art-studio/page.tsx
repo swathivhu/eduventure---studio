@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef, useEffect } from "react"
+import React, { useState, useRef, useMemo } from "react"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,6 @@ import {
   Redo2, 
   Maximize2,
   LayoutTemplate,
-  ChevronRight,
   Loader2
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
@@ -22,6 +21,10 @@ import { ToolPanel } from "@/components/art/tool-panel"
 import { ColorPalette } from "@/components/art/color-palette"
 import { StickerPanel } from "@/components/art/sticker-panel"
 import { ArtChallenge } from "@/components/art/art-challenge"
+import { useUser, useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 const templates = [
   { id: 'solar', title: 'Solar System', color: 'bg-indigo-500', img: 'https://picsum.photos/seed/art-solar/800/600' },
@@ -31,12 +34,15 @@ const templates = [
 ]
 
 export default function ArtStudio() {
+  const { user } = useUser()
+  const db = useFirestore()
   const [tool, setTool] = useState<any>('brush')
   const [color, setColor] = useState("#3b82f6")
   const [size, setSize] = useState(5)
   const [sticker, setSticker] = useState("")
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const [isSaving, setIsSaving] = useState(false)
   const canvasRef = useRef<CanvasHandle>(null)
   const { toast } = useToast()
 
@@ -65,11 +71,43 @@ export default function ArtStudio() {
   }
 
   const handleSaveProject = () => {
-    toast({ 
-      title: "Masterpiece Saved!", 
-      description: "Added to your Explorer Portfolio. +50 XP earned!",
-      className: "bg-indigo-600 text-white rounded-2xl"
-    })
+    if (!user || !db || isSaving) return
+    
+    setIsSaving(true)
+    const snapshot = canvasRef.current?.getSnapshot()
+    
+    if (!snapshot) {
+      setIsSaving(false)
+      return
+    }
+
+    const artworkData = {
+      userId: user.uid,
+      title: `Explorer Masterpiece ${new Date().toLocaleDateString()}`,
+      imageUrl: snapshot,
+      timestamp: serverTimestamp(),
+      type: 'digital-art'
+    }
+
+    const artworksRef = collection(db, "user_artworks")
+
+    addDoc(artworksRef, artworkData)
+      .then(() => {
+        toast({ 
+          title: "Masterpiece Saved!", 
+          description: "Added to your Explorer Portfolio. +50 XP earned!",
+          className: "bg-indigo-600 text-white rounded-2xl shadow-xl"
+        })
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: artworksRef.path,
+          operation: 'create',
+          requestResourceData: artworkData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setIsSaving(false))
   }
 
   return (
@@ -85,16 +123,27 @@ export default function ArtStudio() {
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="rounded-xl font-bold gap-2 bg-white border-indigo-100" onClick={() => canvasRef.current?.download()}>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="rounded-xl font-bold gap-2 bg-white border-indigo-100 hidden sm:flex" 
+                onClick={() => canvasRef.current?.download()}
+              >
                 <Download className="h-4 w-4" /> Export
               </Button>
-              <Button size="sm" className="rounded-xl font-bold gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200" onClick={handleSaveProject}>
-                <Save className="h-4 w-4" /> Save Work
+              <Button 
+                size="sm" 
+                className="rounded-xl font-black gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200" 
+                onClick={handleSaveProject}
+                disabled={isSaving}
+              >
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isSaving ? "Saving..." : "Save Work"}
               </Button>
             </div>
           </header>
 
-          <main className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 w-full h-[calc(100vh-4rem)] flex flex-col">
+          <main className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 w-full h-[calc(100vh-4rem)] flex flex-col">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 overflow-hidden">
               {/* Left Toolbar */}
               <ToolPanel 
@@ -115,9 +164,9 @@ export default function ArtStudio() {
                     onSaveHistory={handleSaveHistory}
                   />
                   <div className="absolute top-6 right-6 flex flex-col gap-3">
-                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90" onClick={handleUndo} disabled={historyIndex <= 0}><Undo2 /></Button>
-                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90" onClick={handleRedo} disabled={historyIndex >= history.length - 1}><Redo2 /></Button>
-                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90"><Maximize2 /></Button>
+                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90" onClick={handleUndo} disabled={historyIndex <= 0}><Undo2 className="h-5 w-5" /></Button>
+                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90" onClick={handleRedo} disabled={historyIndex >= history.length - 1}><Redo2 className="h-5 w-5" /></Button>
+                    <Button size="icon" variant="secondary" className="rounded-xl shadow-lg bg-white/90 hidden sm:flex"><Maximize2 className="h-5 w-5" /></Button>
                   </div>
                 </Card>
 
@@ -130,8 +179,11 @@ export default function ArtStudio() {
               </div>
 
               {/* Design Panel */}
-              <div className="lg:col-span-3 flex flex-col gap-5 h-full overflow-y-auto pr-1">
-                <ArtChallenge onApplyPalette={(colors) => setColor(colors[0])} />
+              <div className="lg:col-span-3 flex flex-col gap-5 h-full overflow-y-auto pr-1 scrollbar-hide">
+                <ArtChallenge onApplyPalette={(colors) => {
+                  setColor(colors[0])
+                  toast({ title: "Palette Applied", description: "Color set to AI recommendation." })
+                }} />
 
                 <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-5 space-y-4">
                   <h3 className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-indigo-700">
@@ -147,8 +199,8 @@ export default function ArtStudio() {
                           toast({ title: "Blueprint Applied", description: `Drawing on: ${temp.title}` })
                         }}
                       >
-                        <div className={`h-10 w-10 rounded-xl ${temp.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform overflow-hidden`}>
-                          <img src={temp.img} className="object-cover h-full w-full opacity-50" />
+                        <div className={`h-12 w-12 rounded-xl ${temp.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform overflow-hidden relative`}>
+                          <img src={temp.img} className="object-cover h-full w-full opacity-50" alt={temp.title} />
                         </div>
                         <span className="text-[9px] font-black uppercase text-center leading-tight text-muted-foreground">{temp.title}</span>
                       </button>

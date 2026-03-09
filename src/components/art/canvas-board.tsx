@@ -4,7 +4,7 @@ import React, { useRef, useEffect, useState, forwardRef, useImperativeHandle } f
 import { cn } from "@/lib/utils"
 
 interface CanvasBoardProps {
-  tool: 'pencil' | 'brush' | 'eraser' | 'rect' | 'circle' | 'star' | 'stamp'
+  tool: 'pencil' | 'brush' | 'eraser' | 'rect' | 'circle' | 'star' | 'triangle' | 'stamp'
   color: string
   size: number
   stampEmoji?: string
@@ -59,6 +59,9 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
         const img = new Image()
         img.crossOrigin = "anonymous"
         img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.fillStyle = "white"
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
           ctx.drawImage(img, 0, 0, canvas.width / 2, canvas.height / 2)
           onSaveHistory(canvas.toDataURL())
         }
@@ -131,14 +134,14 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     if (!ctx) return
 
     ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color
-    ctx.lineWidth = size
+    ctx.lineWidth = tool === 'pencil' ? Math.max(1, size / 3) : size
     
     ctx.lineTo(x, y)
     ctx.stroke()
   }
 
   const endDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing && tool !== 'rect' && tool !== 'circle' && tool !== 'star') return
+    if (!isDrawing && !['rect', 'circle', 'star', 'triangle'].includes(tool)) return
     
     const { x, y } = getCoordinates(event.nativeEvent)
     const ctx = contextRef.current
@@ -146,6 +149,7 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
       if (tool === 'rect') drawRect(startPos.x, startPos.y, x, y)
       else if (tool === 'circle') drawCircle(startPos.x, startPos.y, x, y)
       else if (tool === 'star') drawStar(x, y, size * 2, size, 5)
+      else if (tool === 'triangle') drawTriangle(startPos.x, startPos.y, x, y)
       
       ctx.closePath()
       onSaveHistory(canvasRef.current?.toDataURL() || "")
@@ -167,6 +171,19 @@ export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
     const radius = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2))
     ctx.beginPath()
     ctx.arc(x1, y1, radius, 0, 2 * Math.PI)
+    ctx.strokeStyle = color
+    ctx.lineWidth = size
+    ctx.stroke()
+  }
+
+  const drawTriangle = (x1: number, y1: number, x2: number, y2: number) => {
+    const ctx = contextRef.current
+    if (!ctx) return
+    ctx.beginPath()
+    ctx.moveTo(x1 + (x2 - x1) / 2, y1)
+    ctx.lineTo(x1, y2)
+    ctx.lineTo(x2, y2)
+    ctx.closePath()
     ctx.strokeStyle = color
     ctx.lineWidth = size
     ctx.stroke()

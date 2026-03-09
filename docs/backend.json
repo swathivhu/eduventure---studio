@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "UserProfile": {
@@ -17,9 +16,23 @@
         "missionsCompleted": { "type": "number" },
         "avatarUrl": { "type": "string" },
         "preferredLanguage": { "type": "string" },
-        "learningMode": { "type": "string" }
+        "learningMode": { "type": "string" },
+        "onboardingComplete": { "type": "boolean" }
       },
       "required": ["uid", "role"]
+    },
+    "ArtWork": {
+      "title": "Student Artwork",
+      "description": "A saved masterpiece from the Art Studio.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string", "description": "Base64 data URL of the canvas image." },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "type": { "type": "string" }
+      },
+      "required": ["userId", "imageUrl"]
     },
     "Achievement": {
       "title": "Achievement",
@@ -106,6 +119,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/backend/entities/UserProfile" },
       "description": "Root user profile document."
+    },
+    "/user_artworks/{id}": {
+      "schema": { "$ref": "#/backend/entities/ArtWork" },
+      "description": "Collection of saved student masterpieces."
     },
     "/achievements/{achievementId}": {
       "schema": { "$ref": "#/backend/entities/Achievement" },
