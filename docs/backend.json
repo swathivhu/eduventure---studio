@@ -13,14 +13,34 @@
         "xp": { "type": "number", "description": "Total experience points earned." },
         "level": { "type": "number" },
         "streak": { "type": "number" },
+        "missionsCompleted": { "type": "number" },
         "avatarUrl": { "type": "string" },
-        "preferredLanguage": { "type": "string" },
-        "achievements": {
-          "type": "array",
-          "items": { "type": "string" }
-        }
+        "preferredLanguage": { "type": "string" }
       },
       "required": ["uid", "role"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Definition of a badge or milestone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" }
+      },
+      "required": ["title", "icon"]
+    },
+    "UserAchievement": {
+      "title": "User Achievement",
+      "description": "A badge unlocked by a specific user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "badgeId": { "type": "string" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "badgeId"]
     },
     "Video": {
       "title": "Video Lesson",
@@ -60,49 +80,6 @@
         }
       },
       "required": ["title", "subject", "questions"]
-    },
-    "GameScore": {
-      "title": "Game Score",
-      "description": "Result of an interactive educational game session.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "gameId": { "type": "string" },
-        "gameName": { "type": "string" },
-        "score": { "type": "number" },
-        "xpEarned": { "type": "number" },
-        "completedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "gameId", "score"]
-    },
-    "CuriosityTask": {
-      "title": "Curiosity Task",
-      "description": "An interesting topic or experiment for students to explore.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "category": { "type": "string" },
-        "content": { "type": "string" },
-        "instructions": { "type": "string" },
-        "rewardXP": { "type": "number" },
-        "image": { "type": "string" }
-      }
-    },
-    "Artwork": {
-      "title": "Artwork",
-      "description": "Metadata for student-created visual projects.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "title": { "type": "string" },
-        "imageUrl": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "challengeId": { "type": "string" }
-      },
-      "required": ["userId", "title", "imageUrl"]
     }
   },
   "auth": {
@@ -113,17 +90,13 @@
       "schema": { "$ref": "#/backend/entities/UserProfile" },
       "description": "Root user profile document."
     },
-    "/videos/{videoId}": {
-      "schema": { "$ref": "#/backend/entities/Video" },
-      "description": "Educational video lessons."
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/backend/entities/Achievement" },
+      "description": "Master list of available badges."
     },
-    "/quizzes/{quizId}": {
-      "schema": { "$ref": "#/backend/entities/Quiz" },
-      "description": "Subject quizzes."
-    },
-    "/artworks/{artworkId}": {
-      "schema": { "$ref": "#/backend/entities/Artwork" },
-      "description": "Collection of student artwork metadata."
+    "/user_achievements/{id}": {
+      "schema": { "$ref": "#/backend/entities/UserAchievement" },
+      "description": "Link between users and their earned badges."
     }
   }
 }
