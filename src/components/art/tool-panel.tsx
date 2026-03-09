@@ -13,7 +13,7 @@ import {
   Stamp,
   Trash2,
   Type,
-  PaintBucket,
+  Paintbrush,
   Minus
 } from "lucide-react"
 import {
@@ -40,7 +40,7 @@ const TOOLS = [
   { id: 'circle', icon: Circle, label: 'Circle' },
   { id: 'triangle', icon: Triangle, label: 'Triangle' },
   { id: 'star', icon: Star, label: 'Star' },
-  { id: 'fill', icon: PaintBucket, label: 'Fill Bucket' },
+  { id: 'fill', icon: Paintbrush, label: 'Fill Tool' },
   { id: 'stamp', icon: Stamp, label: 'Stickers' },
   { id: 'text', icon: Type, label: 'Text Tool' },
 ]

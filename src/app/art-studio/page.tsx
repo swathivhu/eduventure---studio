@@ -15,7 +15,6 @@ import {
   Loader2,
   Palette,
   Layers,
-  Sparkles,
   Image as ImageIcon,
   Stamp,
   Minus
