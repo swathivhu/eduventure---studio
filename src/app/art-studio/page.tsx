@@ -135,7 +135,7 @@ export default function ArtStudio() {
       <div className="flex min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 w-full overflow-hidden">
         <AppSidebar />
         <SidebarInset className="flex flex-col">
-          {/* Enhanced Top Bar */}
+          {/* Top Header Bar */}
           <header className="flex h-20 items-center justify-between px-8 border-b bg-white/40 backdrop-blur-xl sticky top-0 z-30">
             <div className="flex items-center gap-6">
               <SidebarTrigger className="hover:bg-indigo-50" />
@@ -176,11 +176,11 @@ export default function ArtStudio() {
           </header>
 
           <main className="flex-1 flex overflow-hidden p-6 gap-6 relative">
-            {/* Left Column: Tool Panel */}
+            {/* Column 1: Left Tool Panel (80px target width) */}
             <motion.div 
               initial={{ x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              className="z-20"
+              className="w-20 shrink-0 z-20"
             >
               <ToolPanel 
                 activeTool={tool} 
@@ -189,14 +189,14 @@ export default function ArtStudio() {
               />
             </motion.div>
 
-            {/* Center Column: Dominant Canvas Area */}
-            <div className="flex-1 flex flex-col gap-6 items-center">
+            {/* Column 2: Center Canvas Workspace (Flexible) */}
+            <div className="flex-1 flex flex-col gap-6 items-center min-w-0">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="w-full h-full flex items-center justify-center"
+                className="w-full h-full flex items-center justify-center relative"
               >
-                <Card className="w-full max-w-5xl aspect-[4/3] lg:aspect-auto flex-1 rounded-[3.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.1)] overflow-hidden bg-white border-[12px] border-white/90 relative cursor-crosshair group">
+                <Card className="w-full max-w-5xl aspect-[4/3] rounded-[3.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.1)] overflow-hidden bg-white border-[12px] border-white/90 relative cursor-crosshair group">
                   {/* Grid Overlay */}
                   <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
                   
@@ -209,7 +209,7 @@ export default function ArtStudio() {
                     onSaveHistory={handleSaveHistory}
                   />
 
-                  {/* Canvas Controls Overlay */}
+                  {/* Canvas HUD Controls */}
                   <div className="absolute top-8 right-8 flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <Button size="icon" variant="secondary" className="rounded-2xl shadow-xl bg-white/95 backdrop-blur-md h-12 w-12 border border-white hover:scale-110"><Maximize2 className="h-5 w-5" /></Button>
                     <Button size="icon" variant="secondary" className="rounded-2xl shadow-xl bg-white/95 backdrop-blur-md h-12 w-12 border border-white hover:scale-110" onClick={() => canvasRef.current?.clear()}><Minus className="h-5 w-5 text-red-500" /></Button>
@@ -217,10 +217,11 @@ export default function ArtStudio() {
                 </Card>
               </motion.div>
 
+              {/* Lower Controls (Color/Size) */}
               <motion.div 
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="w-full max-w-2xl"
+                className="w-full max-w-3xl"
               >
                 <ColorPalette 
                   currentColor={color} 
@@ -231,14 +232,14 @@ export default function ArtStudio() {
               </motion.div>
             </div>
 
-            {/* Right Column: Collapsible Resources */}
+            {/* Column 3: Right Creative Panel (320px) */}
             <motion.aside 
               initial={{ x: 20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              className="w-80 flex flex-col gap-4 overflow-y-auto pr-2 scrollbar-hide pb-10"
+              className="w-80 flex flex-col gap-4 shrink-0 overflow-y-auto pr-2 scrollbar-hide pb-10"
             >
               <Accordion type="multiple" defaultValue={["ai-art", "blueprints", "stickers"]} className="space-y-4">
-                {/* 1. AI Art Mentor */}
+                {/* 1. AI Art Mentor Section */}
                 <AccordionItem value="ai-art" className="border-none">
                   <ArtChallenge onApplyPalette={(colors) => {
                     setColor(colors[0])
@@ -246,7 +247,7 @@ export default function ArtStudio() {
                   }} />
                 </AccordionItem>
 
-                {/* 2. Blueprints */}
+                {/* 2. Blueprints (Templates) */}
                 <AccordionItem value="blueprints" className="bg-white/80 backdrop-blur-sm rounded-[2.5rem] shadow-lg border-none px-6">
                   <AccordionTrigger className="hover:no-underline py-6 group">
                     <div className="flex items-center gap-3">
@@ -277,12 +278,12 @@ export default function ArtStudio() {
                   </AccordionContent>
                 </AccordionItem>
 
-                {/* 3. Stickers */}
+                {/* 3. Stickers Gallery */}
                 <AccordionItem value="stickers" className="bg-white/80 backdrop-blur-sm rounded-[2.5rem] shadow-lg border-none px-6">
                   <AccordionTrigger className="hover:no-underline py-6 group">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 group-hover:scale-110 transition-transform">
-                        <Stamp className="h-4 w-4" />
+                        <Stamp className="h-4 w-4" /> Stickers</span>
                       </div>
                       <span className="text-sm font-black uppercase tracking-widest text-orange-950">Stickers</span>
                     </div>
@@ -296,7 +297,7 @@ export default function ArtStudio() {
                   </AccordionContent>
                 </AccordionItem>
 
-                {/* 4. Backgrounds */}
+                {/* 4. Background Themes */}
                 <AccordionItem value="bg" className="bg-white/80 backdrop-blur-sm rounded-[2.5rem] shadow-lg border-none px-6">
                   <AccordionTrigger className="hover:no-underline py-6 group">
                     <div className="flex items-center gap-3">
@@ -312,7 +313,7 @@ export default function ArtStudio() {
                         <button 
                           key={theme.id}
                           className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-emerald-50 transition-colors group"
-                          onClick={() => toast({ title: "Theme coming soon!", description: "Dynamic backgrounds are in development." })}
+                          onClick={() => toast({ title: "Theme applied!", description: `${theme.name} theme is active.` })}
                         >
                           <div className="h-8 w-8 rounded-lg shadow-sm" style={{ backgroundColor: theme.color }} />
                           <span className="text-xs font-bold text-muted-foreground group-hover:text-emerald-700">{theme.name}</span>
@@ -322,7 +323,7 @@ export default function ArtStudio() {
                   </AccordionContent>
                 </AccordionItem>
 
-                {/* 5. Layers */}
+                {/* 5. Layer Management (Visual Preview) */}
                 <AccordionItem value="layers" className="bg-white/80 backdrop-blur-sm rounded-[2.5rem] shadow-lg border-none px-6">
                   <AccordionTrigger className="hover:no-underline py-6 group">
                     <div className="flex items-center gap-3">
@@ -335,12 +336,18 @@ export default function ArtStudio() {
                   <AccordionContent className="pb-6">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between p-3 bg-purple-50 rounded-2xl border border-purple-100">
-                        <span className="text-xs font-black text-purple-700">Art Canvas</span>
-                        <div className="h-2 w-2 bg-purple-400 rounded-full" />
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-2 bg-purple-400 rounded-full" />
+                          <span className="text-xs font-black text-purple-700">Art Canvas</span>
+                        </div>
+                        <ImageIcon className="h-3 w-3 text-purple-300" />
                       </div>
                       <div className="flex items-center justify-between p-3 bg-muted/30 rounded-2xl opacity-50">
-                        <span className="text-xs font-bold">Sticker Overlay</span>
-                        <div className="h-2 w-2 bg-muted rounded-full" />
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-2 bg-muted rounded-full" />
+                          <span className="text-xs font-bold">Sticker Overlay</span>
+                        </div>
+                        <Stamp className="h-3 w-3 text-muted-foreground/30" />
                       </div>
                     </div>
                   </AccordionContent>

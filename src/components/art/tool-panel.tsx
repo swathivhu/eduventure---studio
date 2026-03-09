@@ -41,19 +41,23 @@ const TOOLS = [
   { id: 'triangle', icon: Triangle, label: 'Triangle' },
   { id: 'star', icon: Star, label: 'Star' },
   { id: 'fill', icon: PaintBucket, label: 'Fill Bucket' },
-  { id: 'stamp', icon: Stamp, label: 'Sticker Stamp' },
+  { id: 'stamp', icon: Stamp, label: 'Stickers' },
   { id: 'text', icon: Type, label: 'Text Tool' },
 ]
 
 export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps) {
   return (
-    <div className="flex lg:flex-col gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-white h-fit sticky top-24">
+    <div className="flex flex-col items-center gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-white h-fit sticky top-24 w-full">
       <TooltipProvider delayDuration={0}>
-        <div className="flex lg:flex-col gap-2">
+        <div className="flex flex-col gap-2 w-full items-center">
           {TOOLS.map((t) => (
             <Tooltip key={t.id}>
               <TooltipTrigger asChild>
-                <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <motion.div 
+                  whileHover={{ scale: 1.1 }} 
+                  whileTap={{ scale: 0.9 }}
+                  className="w-full flex justify-center"
+                >
                   <Button 
                     variant={activeTool === t.id ? 'default' : 'ghost'} 
                     size="icon" 
@@ -75,14 +79,14 @@ export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps)
                   </Button>
                 </motion.div>
               </TooltipTrigger>
-              <TooltipContent side="right" className="bg-indigo-950 text-white border-none font-bold rounded-xl px-4 py-2">
+              <TooltipContent side="right" sideOffset={10} className="bg-indigo-950 text-white border-none font-bold rounded-xl px-4 py-2">
                 <p>{t.label}</p>
               </TooltipContent>
             </Tooltip>
           ))}
         </div>
         
-        <div className="h-px bg-indigo-50 w-full my-2 hidden lg:block" />
+        <div className="h-px bg-indigo-50 w-8 my-2" />
         
         <Tooltip>
           <TooltipTrigger asChild>
@@ -97,7 +101,7 @@ export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps)
               </Button>
             </motion.div>
           </TooltipTrigger>
-          <TooltipContent side="right" className="bg-red-600 text-white border-none font-bold rounded-xl px-4 py-2">
+          <TooltipContent side="right" sideOffset={10} className="bg-red-600 text-white border-none font-bold rounded-xl px-4 py-2">
             <p>Clear Canvas</p>
           </TooltipContent>
         </Tooltip>
