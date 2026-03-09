@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "UserProfile": {
@@ -91,53 +90,19 @@
         "image": { "type": "string" }
       }
     },
-    "UserCuriosityProgress": {
-      "title": "User Curiosity Progress",
-      "description": "Tracking completion of curiosity tasks per user.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "taskId": { "type": "string" },
-        "completed": { "type": "boolean" },
-        "completedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "TreasureHunt": {
-      "title": "Treasure Hunt Clue",
-      "description": "A stage in the knowledge treasure hunt.",
+    "Artwork": {
+      "title": "Artwork",
+      "description": "Metadata for student-created visual projects.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "stage": { "type": "number" },
-        "clue": { "type": "string" },
-        "options": { "type": "array", "items": { "type": "string" } },
-        "correctAnswer": { "type": "string" },
-        "hint": { "type": "string" },
-        "rewardBadge": { "type": "string" }
-      }
-    },
-    "UserTreasureProgress": {
-      "title": "User Treasure Progress",
-      "description": "Tracking stages completed in the treasure hunt.",
-      "type": "object",
-      "properties": {
         "userId": { "type": "string" },
-        "completedStages": { "type": "array", "items": { "type": "number" } }
-      }
-    },
-    "Notification": {
-      "title": "Notification",
-      "description": "A student reminder or system alert.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "message": { "type": "string" },
-        "type": { "type": "string", "enum": ["mission", "streak", "curiosity", "quiz", "achievement"] },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "isRead": { "type": "boolean" },
-        "link": { "type": "string" }
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "challengeId": { "type": "string" }
       },
-      "required": ["message", "type", "timestamp", "isRead"]
+      "required": ["userId", "title", "imageUrl"]
     }
   },
   "auth": {
@@ -156,17 +121,9 @@
       "schema": { "$ref": "#/backend/entities/Quiz" },
       "description": "Subject quizzes."
     },
-    "/curiosity_tasks/{taskId}": {
-      "schema": { "$ref": "#/backend/entities/CuriosityTask" },
-      "description": "Collection of curated curiosity content."
-    },
-    "/users/{userId}/curiosity_progress/{progressId}": {
-      "schema": { "$ref": "#/backend/entities/UserCuriosityProgress" },
-      "description": "User specific curiosity task history."
-    },
-    "/treasure_hunts/{huntId}": {
-      "schema": { "$ref": "#/backend/entities/TreasureHunt" },
-      "description": "Treasure hunt clue definitions."
+    "/artworks/{artworkId}": {
+      "schema": { "$ref": "#/backend/entities/Artwork" },
+      "description": "Collection of student artwork metadata."
     }
   }
 }
