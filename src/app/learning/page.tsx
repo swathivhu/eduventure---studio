@@ -14,7 +14,6 @@ import {
   Clock, 
   BookOpen, 
   Star, 
-  Filter, 
   Calculator, 
   Beaker, 
   Book, 
@@ -107,39 +106,39 @@ export default function LearningHub() {
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <h1 className="text-xl font-bold text-primary flex items-center gap-2">
-                <Play className="h-6 w-6 fill-primary" /> Video Learning Hub
+                <Play className="h-6 w-6 fill-primary animate-pulse" /> Video Learning Hub
               </h1>
             </div>
           </header>
 
-          <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto w-full">
+          <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* 1. Header & Tagline */}
-            <section className="text-center space-y-4">
-              <Badge variant="secondary" className="bg-primary/10 text-primary border-none px-4 py-1.5 rounded-full font-bold">
+            <section className="text-center space-y-6">
+              <Badge variant="secondary" className="bg-primary/10 text-primary border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
                 Watch, Learn, and Discover!
               </Badge>
-              <h2 className="text-4xl md:text-5xl font-black text-foreground font-headline">Your Visual Journey Starts Here</h2>
-              <div className="relative max-w-2xl mx-auto mt-8">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <h2 className="text-4xl md:text-7xl font-black text-foreground font-headline tracking-tighter">Your Visual Journey Starts Here</h2>
+              <div className="relative max-w-3xl mx-auto mt-8">
+                <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground" />
                 <Input 
                   placeholder="What mission will you start today?" 
-                  className="pl-12 h-14 rounded-2xl bg-white border-none shadow-xl text-lg"
+                  className="pl-16 h-16 rounded-[2rem] bg-white border-none shadow-2xl text-xl font-medium focus-visible:ring-primary"
                 />
               </div>
             </section>
 
             {/* 2. Subject Filters */}
-            <section className="space-y-6">
+            <section className="space-y-8">
               <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-black flex items-center gap-2">
-                  <BookOpen className="h-6 w-6 text-primary" /> Explore Subjects
+                <h3 className="text-3xl font-black flex items-center gap-4">
+                  <BookOpen className="h-8 w-8 text-primary" /> Explore Subjects
                 </h3>
               </div>
-              <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+              <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide px-2">
                 <Button 
                   onClick={() => setActiveFilter("All")}
                   variant={activeFilter === "All" ? "default" : "outline"}
-                  className="rounded-2xl h-12 px-6 font-bold"
+                  className={`rounded-2xl h-14 px-8 font-black text-lg transition-all ${activeFilter === "All" ? 'shadow-xl shadow-primary/20 scale-105' : 'bg-white'}`}
                 >
                   All Topics
                 </Button>
@@ -148,9 +147,9 @@ export default function LearningHub() {
                     key={sub.name}
                     onClick={() => setActiveFilter(sub.name)}
                     variant={activeFilter === sub.name ? "default" : "outline"}
-                    className={`rounded-2xl h-12 px-6 font-bold gap-2 transition-all ${activeFilter === sub.name ? '' : 'hover:border-primary'}`}
+                    className={`rounded-2xl h-14 px-8 font-black text-lg gap-3 transition-all bg-white ${activeFilter === sub.name ? 'shadow-xl shadow-primary/20 scale-105' : 'hover:border-primary hover:text-primary'}`}
                   >
-                    <sub.icon className="h-4 w-4" />
+                    <sub.icon className={`h-5 w-5 ${activeFilter === sub.name ? 'text-white' : ''}`} />
                     {sub.name}
                   </Button>
                 ))}
@@ -158,128 +157,130 @@ export default function LearningHub() {
             </section>
 
             {/* 3. Featured Player / Hero Area */}
-            <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <section className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               <div className="lg:col-span-2">
-                <Card className="group overflow-hidden rounded-[2.5rem] border-none shadow-2xl relative aspect-video bg-black">
+                <Card className="group overflow-hidden rounded-[3rem] border-none shadow-2xl relative aspect-video bg-black cursor-pointer adventure-card-hover">
                   <Image 
                     src="https://picsum.photos/seed/featured-vid/1200/800" 
                     fill 
                     alt="Featured Lesson" 
-                    className="object-cover opacity-60 transition-transform duration-1000 group-hover:scale-105"
+                    className="object-cover opacity-70 transition-transform duration-1000 group-hover:scale-105"
                     data-ai-hint="space adventure"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Button className="h-20 w-20 rounded-full bg-white/20 backdrop-blur-xl border-4 border-white/50 hover:scale-110 transition-transform group/btn shadow-2xl">
-                      <Play className="h-8 w-8 fill-white text-white" />
-                    </Button>
+                    <div className="h-24 w-24 rounded-full bg-white/20 backdrop-blur-xl border-4 border-white/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all shadow-2xl">
+                      <Play className="h-10 w-10 fill-white text-white translate-x-1" />
+                    </div>
                   </div>
-                  <div className="absolute bottom-0 left-0 p-10 text-white space-y-4">
-                    <Badge className="bg-accent text-white border-none font-bold">New Mission</Badge>
-                    <h2 className="text-4xl font-black leading-tight max-w-xl">Deep Space Exploration: Life Beyond Earth?</h2>
-                    <div className="flex items-center gap-6 opacity-80 font-bold">
-                      <span className="flex items-center gap-2"><Clock className="h-4 w-4" /> 45 minutes</span>
-                      <span className="flex items-center gap-2"><Beaker className="h-4 w-4" /> Science & Space</span>
+                  <div className="absolute bottom-0 left-0 p-12 text-white space-y-6">
+                    <Badge className="bg-accent text-white border-none font-black px-6 py-2 rounded-full uppercase tracking-widest text-xs">New Mission</Badge>
+                    <h2 className="text-4xl md:text-5xl font-black leading-tight max-w-2xl tracking-tighter">Deep Space Exploration: Life Beyond Earth?</h2>
+                    <div className="flex items-center gap-8 opacity-90 font-black uppercase tracking-widest text-sm">
+                      <span className="flex items-center gap-3"><Clock className="h-5 w-5 text-accent" /> 45 minutes</span>
+                      <span className="flex items-center gap-3"><Beaker className="h-5 w-5 text-accent" /> Science & Space</span>
                     </div>
                   </div>
                 </Card>
               </div>
 
               {/* 4. AI Recommended Sidebar */}
-              <div className="space-y-6">
+              <div className="space-y-8">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-black flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" /> AI Suggestions
+                  <h3 className="text-3xl font-black flex items-center gap-4">
+                    <Sparkles className="h-8 w-8 text-accent animate-spin-slow" /> AI Picks
                   </h3>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {videoModules.slice(0, 3).map((video) => (
-                    <Card key={video.id} className="rounded-3xl border-none shadow-md adventure-card-hover overflow-hidden cursor-pointer bg-white">
-                      <div className="flex p-3 gap-4">
-                        <div className="relative h-24 w-32 shrink-0 rounded-2xl overflow-hidden">
-                          <Image src={video.img} fill alt={video.title} className="object-cover" />
-                          <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
-                            <Play className="h-6 w-6 fill-white text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <Card key={video.id} className="rounded-[2.5rem] border-none shadow-lg adventure-card-hover overflow-hidden cursor-pointer bg-white group">
+                      <div className="flex p-4 gap-6">
+                        <div className="relative h-28 w-40 shrink-0 rounded-3xl overflow-hidden">
+                          <Image src={video.img} fill alt={video.title} className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                          <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Play className="h-8 w-8 fill-white text-white scale-75 group-hover:scale-100 transition-transform" />
                           </div>
                         </div>
-                        <div className="flex-1 flex flex-col justify-center space-y-2">
-                          <h4 className="font-bold text-sm leading-tight line-clamp-2">{video.title}</h4>
-                          <div className="flex items-center justify-between text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                        <div className="flex-1 flex flex-col justify-center space-y-3">
+                          <h4 className="font-black text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">{video.title}</h4>
+                          <div className="flex items-center justify-between text-[11px] font-black uppercase text-muted-foreground tracking-widest">
                             <span className="text-primary">{video.subject}</span>
                             <span>{video.duration}</span>
                           </div>
-                          <Progress value={video.progress} className="h-1.5" />
+                          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                            <div className="h-full bg-accent transition-all duration-1000" style={{ width: `${video.progress}%` }} />
+                          </div>
                         </div>
                       </div>
                     </Card>
                   ))}
                 </div>
-                <Button variant="ghost" className="w-full rounded-2xl text-primary font-bold gap-2 hover:bg-primary/5">
-                  See More AI Picks <ChevronRight className="h-4 w-4" />
+                <Button variant="ghost" className="w-full h-14 rounded-2xl text-primary font-black text-lg gap-3 hover:bg-primary/5 transition-all">
+                  Explore More Picks <ChevronRight className="h-6 w-6" />
                 </Button>
               </div>
             </section>
 
             {/* 5. Subject Video Grid */}
-            <section className="space-y-8">
+            <section className="space-y-10 pt-8">
               <div className="flex items-center justify-between">
-                <h3 className="text-3xl font-black">Ready to Discover</h3>
-                <div className="flex items-center gap-2 text-muted-foreground font-bold">
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                  <span>Showing {filteredVideos.length} Modules</span>
+                <h3 className="text-4xl font-black text-foreground tracking-tight">Ready to Discover</h3>
+                <div className="flex items-center gap-3 bg-yellow-50 text-yellow-700 px-6 py-2 rounded-full border border-yellow-100 shadow-sm">
+                  <Star className="h-6 w-6 fill-yellow-500 text-yellow-500" />
+                  <span className="font-black text-sm uppercase tracking-widest">Showing {filteredVideos.length} Modules</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
                 {filteredVideos.map((video) => (
-                  <Card key={video.id} className="group rounded-[2rem] overflow-hidden border-none shadow-lg adventure-card-hover bg-white">
-                    <div className="relative h-56">
+                  <Card key={video.id} className="group rounded-[3rem] overflow-hidden border-none shadow-xl adventure-card-hover bg-white flex flex-col">
+                    <div className="relative h-64">
                       <Image src={video.img} fill alt={video.title} className="object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute top-4 left-4">
-                        <Badge className="bg-white/90 backdrop-blur text-primary border-none font-black px-3 py-1 shadow-sm uppercase tracking-tighter">
+                      <div className="absolute top-6 left-6">
+                        <Badge className="bg-white/90 backdrop-blur-md text-primary border-none font-black px-5 py-2 rounded-full shadow-lg uppercase tracking-widest text-[10px]">
                           {video.subject}
                         </Badge>
                       </div>
                       <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="bg-white p-5 rounded-full shadow-2xl transform scale-0 group-hover:scale-100 transition-transform duration-300">
-                          <Play className="h-8 w-8 fill-primary text-primary" />
+                        <div className="bg-white p-6 rounded-full shadow-2xl scale-0 group-hover:scale-100 transition-transform duration-500">
+                          <Play className="h-10 w-10 fill-primary text-primary translate-x-1" />
                         </div>
                       </div>
                       {video.progress > 0 && (
-                        <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/20">
-                          <div className="h-full bg-accent" style={{ width: `${video.progress}%` }} />
+                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-black/20">
+                          <div className="h-full bg-accent transition-all duration-1000" style={{ width: `${video.progress}%` }} />
                         </div>
                       )}
                     </div>
-                    <CardContent className="p-6 space-y-4">
+                    <CardContent className="p-8 space-y-6 flex-1 flex flex-col">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-muted-foreground flex items-center gap-1 uppercase tracking-widest">
-                          <Clock className="h-3 w-3" /> {video.duration}
+                        <span className="text-xs font-black text-muted-foreground flex items-center gap-2 uppercase tracking-widest">
+                          <Clock className="h-4 w-4 text-primary" /> {video.duration}
                         </span>
-                        <div className="flex items-center gap-1 text-xs font-black text-yellow-600 bg-yellow-50 px-2 py-1 rounded-lg">
-                          <Star className="h-3 w-3 fill-yellow-600" /> {video.rating}
+                        <div className="flex items-center gap-2 text-xs font-black text-yellow-600 bg-yellow-50 px-3 py-1.5 rounded-xl border border-yellow-100">
+                          <Star className="h-4 w-4 fill-yellow-600" /> {video.rating}
                         </div>
                       </div>
-                      <h4 className="text-xl font-black group-hover:text-primary transition-colors leading-tight">{video.title}</h4>
+                      <h4 className="text-2xl font-black group-hover:text-primary transition-colors leading-tight tracking-tight flex-1">{video.title}</h4>
                       
-                      <div className="flex items-center justify-between pt-2">
-                        <div className="flex -space-x-2">
+                      <div className="flex items-center justify-between pt-4">
+                        <div className="flex -space-x-3">
                           {[1, 2, 3].map(i => (
-                            <div key={i} className="h-7 w-7 rounded-full border-2 border-white bg-muted overflow-hidden">
-                              <Image src={`https://picsum.photos/seed/user-${i}/50/50`} width={30} height={30} alt="User" />
+                            <div key={i} className="h-10 w-10 rounded-full border-4 border-white bg-muted overflow-hidden shadow-sm">
+                              <Image src={`https://picsum.photos/seed/user-${i}/50/50`} width={40} height={40} alt="User" />
                             </div>
                           ))}
-                          <div className="h-7 w-7 rounded-full border-2 border-white bg-primary/10 flex items-center justify-center text-[8px] font-bold text-primary">
+                          <div className="h-10 w-10 rounded-full border-4 border-white bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary backdrop-blur-sm">
                             +12
                           </div>
                         </div>
                         {video.progress === 100 ? (
-                          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none gap-1 font-bold">
-                            <CheckCircle2 className="h-3 w-3" /> Completed
+                          <Badge className="bg-green-100 text-green-700 hover:bg-green-200 border-none gap-2 font-black px-4 py-2 rounded-xl transition-all">
+                            <CheckCircle2 className="h-4 w-4" /> COMPLETED
                           </Badge>
                         ) : (
-                          <Button variant="outline" size="sm" className="rounded-xl font-bold text-xs h-8">
-                            {video.progress > 0 ? 'Continue' : 'Start Now'}
+                          <Button variant="default" className="rounded-2xl font-black text-sm h-12 px-8 shadow-xl shadow-primary/20 hover:scale-105 active:scale-95">
+                            {video.progress > 0 ? 'CONTINUE' : 'START NOW'}
                           </Button>
                         )}
                       </div>
