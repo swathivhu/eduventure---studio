@@ -62,6 +62,20 @@
       },
       "required": ["title", "subject", "questions"]
     },
+    "GameScore": {
+      "title": "Game Score",
+      "description": "Result of an interactive educational game session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "gameId": { "type": "string" },
+        "gameName": { "type": "string" },
+        "score": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "gameId", "score"]
+    },
     "UserQuizResult": {
       "title": "User Quiz Result",
       "description": "Performance data for a user on a specific quiz.",
@@ -99,64 +113,6 @@
         "isCompleted": { "type": "boolean" }
       },
       "required": ["day", "time", "subject"]
-    },
-    "ProgressItem": {
-      "title": "Progress Item",
-      "description": "A completed lesson, quiz, or activity.",
-      "type": "object",
-      "properties": {
-        "itemId": { "type": "string" },
-        "type": { "type": "string", "enum": ["video", "quiz", "game", "treasure_hunt"] },
-        "score": { "type": "number" },
-        "completedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Artwork": {
-      "title": "Artwork",
-      "description": "A drawing or design saved by the student.",
-      "type": "object",
-      "properties": {
-        "title": { "type": "string" },
-        "dataUri": { "type": "string", "description": "Base64 encoded image data." },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Mission": {
-      "title": "Mission",
-      "description": "A set of learning tasks for a specific quest.",
-      "type": "object",
-      "properties": {
-        "missionId": { "type": "string" },
-        "title": { "type": "string" },
-        "tasks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "string" },
-              "type": { "type": "string" },
-              "title": { "type": "string" },
-              "xp": { "type": "number" }
-            }
-          }
-        },
-        "xpReward": { "type": "number" },
-        "badgeReward": { "type": "string" }
-      }
-    },
-    "UserMissionProgress": {
-      "title": "User Mission Progress",
-      "description": "Tracking progress of a user on a specific mission.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "missionId": { "type": "string" },
-        "completedTasks": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        "progress": { "type": "number" }
-      }
     }
   },
   "auth": {
@@ -175,6 +131,10 @@
       "schema": { "$ref": "#/backend/entities/Quiz" },
       "description": "Subject quizzes."
     },
+    "/users/{userId}/game_scores/{scoreId}": {
+      "schema": { "$ref": "#/backend/entities/GameScore" },
+      "description": "User specific interactive game results."
+    },
     "/users/{userId}/quiz_results/{resultId}": {
       "schema": { "$ref": "#/backend/entities/UserQuizResult" },
       "description": "User specific quiz performance."
@@ -186,22 +146,6 @@
     "/users/{userId}/timetable/{entryId}": {
       "schema": { "$ref": "#/backend/entities/TimetableEntry" },
       "description": "Student's weekly study schedule."
-    },
-    "/users/{userId}/progress/{progressId}": {
-      "schema": { "$ref": "#/backend/entities/ProgressItem" },
-      "description": "Log of completed learning activities."
-    },
-    "/users/{userId}/artworks/{artworkId}": {
-      "schema": { "$ref": "#/backend/entities/Artwork" },
-      "description": "Collection of student-created designs."
-    },
-    "/missions/{missionId}": {
-      "schema": { "$ref": "#/backend/entities/Mission" },
-      "description": "Definition of a learning mission."
-    },
-    "/users/{userId}/user_missions/{missionId}": {
-      "schema": { "$ref": "#/backend/entities/UserMissionProgress" },
-      "description": "User specific progress for a mission."
     }
   }
 }
