@@ -9,8 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
-import { Send, Bot, User, Sparkles, Loader2, BrainCircuit, MessageCircle, HelpCircle } from "lucide-react"
-import { aiStudyBuddyChat } from "@/ai/flows/ai-study-buddy-chat"
+import { Send, Bot, User, Sparkles, Loader2, BrainCircuit, MessageCircle, HelpCircle, Zap } from "lucide-react"
 
 type Message = {
   role: 'bot' | 'user'
@@ -19,7 +18,7 @@ type Message = {
 
 export default function StudyBuddy() {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', content: "Hi! I'm your AI Study Buddy. Stuck on a concept or need a quick explanation? I can help with homework, explain complex topics, or even give you practice questions. Ask me anything!" }
+    { role: 'bot', content: "Hi! I'm EduVenture AI, your personal study buddy. 🚀\n\nI'm here to help you understand your lessons better. Instead of just giving answers, I'll guide you step-by-step. Stuck on something? Let's figure it out together!" }
   ])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -34,17 +33,33 @@ export default function StudyBuddy() {
     }
   }, [messages, isLoading])
 
-  const handleSendMessage = async () => {
-    if (!input.trim() || isLoading) return
+  const handleSendMessage = async (textOverride?: string) => {
+    const textToSend = textOverride || input.trim()
+    if (!textToSend || isLoading) return
 
-    const userMsg = input.trim()
     setInput('')
-    setMessages(prev => [...prev, { role: 'user', content: userMsg }])
+    const newUserMessage: Message = { role: 'user', content: textToSend }
+    setMessages(prev => [...prev, newUserMessage])
     setIsLoading(true)
 
     try {
-      const response = await aiStudyBuddyChat({ question: userMsg })
-      setMessages(prev => [...prev, { role: 'bot', content: response.explanation }])
+      // Create a simplified history for the AI
+      const history = messages.map(m => ({
+        role: m.role === 'bot' ? 'model' : 'user',
+        content: m.content
+      }))
+
+      // Call our secure API route
+      const response = await fetch('/api/ai-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: textToSend, history })
+      })
+
+      if (!response.ok) throw new Error('Failed to fetch AI response')
+
+      const data = await response.json()
+      setMessages(prev => [...prev, { role: 'bot', content: data.explanation }])
     } catch (error) {
       setMessages(prev => [...prev, { role: 'bot', content: "Oops! My brain hit a little snag. Could you try asking that again?" }])
     } finally {
@@ -61,7 +76,7 @@ export default function StudyBuddy() {
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <h1 className="text-xl font-bold text-primary flex items-center gap-2">
-                <Bot className="h-6 w-6" /> AI Study Buddy
+                <Bot className="h-6 w-6" /> EduVenture AI Study Buddy
               </h1>
             </div>
           </header>
@@ -69,9 +84,9 @@ export default function StudyBuddy() {
           <main className="flex-1 p-4 md:p-6 overflow-hidden flex flex-col max-w-5xl mx-auto w-full">
             <div className="mb-6 text-center space-y-2">
               <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 px-4 py-1 rounded-full text-xs font-bold animate-pulse">
-                Your Smart Learning Buddy 🤖
+                Mission: Knowledge Discovery 🤖
               </Badge>
-              <h2 className="text-3xl font-black text-foreground">Ask anything and explore new ideas!</h2>
+              <h2 className="text-3xl font-black text-foreground">Ask anything and let's explore together!</h2>
             </div>
 
             <Card className="flex-1 flex flex-col border-none shadow-2xl overflow-hidden rounded-[2.5rem] bg-white/90 backdrop-blur-lg border-4 border-white">
@@ -82,21 +97,23 @@ export default function StudyBuddy() {
                       <BrainCircuit className="h-8 w-8 text-white" />
                     </div>
                     <div>
-                      <CardTitle className="text-xl font-black">Tutor Bot v2.0</CardTitle>
+                      <CardTitle className="text-xl font-black">EduVenture AI Agent</CardTitle>
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 bg-green-400 rounded-full animate-ping" />
-                        <p className="text-xs font-bold opacity-80 uppercase tracking-widest">Active Explorer Mode</p>
+                        <p className="text-xs font-bold opacity-80 uppercase tracking-widest">Active Tutoring Mode</p>
                       </div>
                     </div>
                   </div>
-                  <HelpCircle className="h-6 w-6 opacity-50 hidden sm:block" />
+                  <div className="hidden sm:flex items-center gap-2 text-white/80 text-xs font-bold bg-black/10 px-3 py-1 rounded-full">
+                    <Zap className="h-3 w-3 fill-white" /> AI Powered
+                  </div>
                 </div>
               </CardHeader>
               
               <ScrollArea className="flex-1 p-6 md:p-8" ref={scrollRef}>
                 <div className="space-y-8">
                   {messages.map((msg, i) => (
-                    <div key={i} className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2`}>
+                    <div key={i} className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-in fade-in slide-in-from-bottom-2 duration-500`}>
                       <Avatar className={`h-12 w-12 border-2 shadow-sm ${msg.role === 'user' ? 'border-accent' : 'border-primary'}`}>
                         {msg.role === 'bot' ? (
                           <>
@@ -125,13 +142,13 @@ export default function StudyBuddy() {
                         <AvatarImage src="https://picsum.photos/seed/bot-ai/100/100" />
                         <AvatarFallback className="bg-primary text-white"><Bot /></AvatarFallback>
                       </Avatar>
-                      <div className="bg-muted/50 rounded-[1.5rem] p-5 rounded-tl-none flex items-center gap-3 border border-muted">
+                      <div className="bg-muted/50 rounded-[1.5rem] p-5 rounded-tl-none flex items-center gap-3 border border-muted shadow-sm">
                         <div className="flex gap-1">
                           <span className="h-2 w-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
                           <span className="h-2 w-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
                           <span className="h-2 w-2 bg-primary rounded-full animate-bounce" />
                         </div>
-                        <span className="text-sm text-muted-foreground font-bold italic">Processing request...</span>
+                        <span className="text-sm text-muted-foreground font-bold italic">Analyzing concept...</span>
                       </div>
                     </div>
                   )}
@@ -147,8 +164,9 @@ export default function StudyBuddy() {
                     <Input 
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="Why is the sky blue?" 
-                      className="w-full h-14 rounded-2xl border-2 border-muted focus-visible:ring-primary focus-visible:border-primary pl-12 pr-4 text-lg"
+                      placeholder="Why do stars twinkle?" 
+                      className="w-full h-14 rounded-2xl border-2 border-muted focus-visible:ring-primary focus-visible:border-primary pl-12 pr-4 text-lg font-medium"
+                      disabled={isLoading}
                     />
                     <MessageCircle className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   </div>
@@ -165,15 +183,16 @@ export default function StudyBuddy() {
             
             <div className="mt-6 flex gap-3 flex-wrap justify-center">
               {[
-                { label: "Explain gravity", icon: "🌍" },
-                { label: "Homework help: Fractions", icon: "🔢" },
-                { label: "Practice: Solar System", icon: "☀️" },
-                { label: "Who was Einstein?", icon: "🧠" }
+                { label: "Give me a Science quiz", icon: "🧪" },
+                { label: "Explain fractions", icon: "🔢" },
+                { label: "I don't understand photosynthesis", icon: "🌱" },
+                { label: "How do magnets work?", icon: "🧲" }
               ].map((item) => (
                 <button 
                   key={item.label}
-                  onClick={() => setInput(item.label)}
-                  className="px-6 py-3 bg-white text-sm font-black text-primary rounded-2xl border-2 border-primary/10 hover:border-primary hover:bg-primary/5 transition-all shadow-sm hover:shadow-md flex items-center gap-2"
+                  onClick={() => handleSendMessage(item.label)}
+                  disabled={isLoading}
+                  className="px-6 py-3 bg-white text-sm font-black text-primary rounded-2xl border-2 border-primary/10 hover:border-primary hover:bg-primary/5 transition-all shadow-sm hover:shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>{item.icon}</span> {item.label}
                 </button>

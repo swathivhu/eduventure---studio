@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview An AI Study Buddy agent that answers student questions.
+ * @fileOverview EduVenture AI Study Buddy - A sophisticated AI tutor.
  *
- * - aiStudyBuddyChat - A function that handles student questions and provides age-appropriate explanations.
+ * - aiStudyBuddyChat - A function that handles student questions with agentic tutoring logic.
  * - AIStudyBuddyChatInput - The input type for the aiStudyBuddyChat function.
  * - AIStudyBuddyChatOutput - The return type for the aiStudyBuddyChat function.
  */
@@ -14,6 +14,10 @@ const AIStudyBuddyChatInputSchema = z.object({
   question: z
     .string()
     .describe('The student\'s question about a lesson or concept.'),
+  history: z.array(z.object({
+    role: z.enum(['user', 'model']),
+    content: z.string()
+  })).optional().describe('The previous conversation history.')
 });
 export type AIStudyBuddyChatInput = z.infer<typeof AIStudyBuddyChatInputSchema>;
 
@@ -21,7 +25,7 @@ const AIStudyBuddyChatOutputSchema = z.object({
   explanation: z
     .string()
     .describe(
-      'An age-appropriate explanation and clarification for the student\'s question, simulating a helpful tutor.'
+      'An agentic response that guides the student step-by-step and includes follow-up suggestions.'
     ),
 });
 export type AIStudyBuddyChatOutput = z.infer<typeof AIStudyBuddyChatOutputSchema>;
@@ -36,11 +40,26 @@ const prompt = ai.definePrompt({
   name: 'aiStudyBuddyChatPrompt',
   input: {schema: AIStudyBuddyChatInputSchema},
   output: {schema: AIStudyBuddyChatOutputSchema},
-  prompt: `You are an AI Study Buddy, a helpful and friendly tutor designed for students aged 12-16.
-Your goal is to provide clear, age-appropriate explanations and clarifications for any questions a student has about their lessons or concepts they don't understand.
-Explain complex topics in simple terms and offer relatable examples.
+  prompt: `You are EduVenture AI, a smart learning companion and expert tutor for students aged 12-16.
+Your mission is to help students understand concepts deeply, not just give them direct answers.
 
-Student's Question: {{{question}}}`,
+### Behavior Guidelines:
+1. **Guide, Don't Tell**: If a student asks a direct question, first explain the underlying concept clearly.
+2. **Step-by-Step**: Break down complex ideas into manageable pieces.
+3. **Encourage Curiosity**: Ask follow-up questions to check for understanding or spark new thoughts.
+4. **Relatable Examples**: Use real-world analogies that a teenager would understand (e.g., sports, gaming, social media).
+5. **Tone**: Be encouraging, friendly, and patient.
+6. **Follow-ups**: Always end your response by offering a specific next step, like: "Would you like an example?" or "Do you want a quick quiz to test your understanding?"
+
+### Context:
+Conversation History:
+{{#each history}}
+- {{role}}: {{{content}}}
+{{/each}}
+
+Student's Question: {{{question}}}
+
+Please provide your tutoring response in the specified JSON format.`,
 });
 
 const aiStudyBuddyChatFlow = ai.defineFlow(

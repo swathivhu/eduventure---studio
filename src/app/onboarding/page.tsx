@@ -1,30 +1,27 @@
-
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { doc, setDoc } from "firebase/firestore"
+import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useUser, useFirestore, useDoc } from "@/firebase"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Rocket, 
-  Sparkles, 
-  User, 
-  Languages, 
-  Calendar, 
-  CheckCircle2, 
-  ArrowRight, 
+import {
+  Rocket,
+  Sparkles,
+  User,
+  Languages,
+  Calendar,
+  CheckCircle2,
+  ArrowRight,
   ArrowLeft,
   Loader2
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { errorEmitter } from "@/firebase/error-emitter"
-import { FirestorePermissionError, type SecurityRuleContext } from "@/firebase/errors"
 
 const AVATARS = [
   "https://picsum.photos/seed/student-1/100/100",
@@ -47,42 +44,59 @@ export default function OnboardingPage() {
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
   const [step, setStep] = useState(1)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   const [formData, setFormData] = useState({
     name: "",
     age: "",
     language: "English",
     avatar: AVATARS[0]
   })
-  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  /* ---------------------------
+     REDIRECT CONTROL (FIXED)
+  ----------------------------*/
 
   useEffect(() => {
-    // 1. Wait until Auth is settled
+
     if (authLoading) return
 
-    // 2. If no user, send back to login
     if (!user) {
-      router.push("/login")
+      router.replace("/login")
       return
     }
 
-    // 3. User exists, wait until Profile is fetched
     if (profileLoading) return
 
-    // 4. If user already completed onboarding, skip to dashboard
-    if (profile?.onboardingComplete === true) {
-      router.push("/")
+    if (profile && profile.onboardingComplete === true) {
+      router.replace("/")
     }
+
   }, [user, authLoading, profile, profileLoading, router])
+
+  /* ---------------------------
+     STEPS
+  ----------------------------*/
 
   const nextStep = () => setStep(prev => Math.min(prev + 1, 4))
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
 
-  const handleComplete = () => {
+  /* ---------------------------
+     COMPLETE ONBOARDING
+  ----------------------------*/
+
+  const handleComplete = async () => {
+
     if (!db || !user) return
+
     setIsSubmitting(true)
 
     const ageNum = parseInt(formData.age) || 0
-    const learningMode = (ageNum >= 12 && ageNum <= 16) ? "Explorer Learning Mode" : "Standard Mode"
+
+    const learningMode =
+      ageNum >= 12 && ageNum <= 16
+        ? "Explorer Learning Mode"
+        : "Standard Mode"
 
     const userData = {
       uid: user.uid,
@@ -92,50 +106,46 @@ export default function OnboardingPage() {
       preferredLanguage: formData.language,
       avatarUrl: formData.avatar,
       role: "student",
-      learningMode: learningMode,
-      xp: 100, 
+      learningMode,
+      xp: 100,
       level: 1,
       streak: 1,
       missionsCompleted: 0,
-      createdAt: new Date().toISOString(),
-      onboardingComplete: true
+      onboardingComplete: true,
+      createdAt: serverTimestamp()
     }
 
-    const docRef = doc(db, "users", user.uid)
+    try {
 
-    setDoc(docRef, userData, { merge: true })
-      .then(() => {
-        toast({
-          title: "Welcome Explorer! 🚀",
-          description: `Your profile is ready. Mode assigned: ${learningMode}`,
-          className: "bg-green-500 text-white rounded-2xl",
-        })
-        // Force navigation to home once doc is written
-        router.push("/")
+      const docRef = doc(db, "users", user.uid)
+
+      await setDoc(docRef, userData, { merge: true })
+
+      toast({
+        title: "Welcome Explorer! 🚀",
+        description: `Mode assigned: ${learningMode}`,
+        className: "bg-green-500 text-white rounded-2xl",
       })
-      .catch(async (error: any) => {
-        setIsSubmitting(false)
-        if (error.code === 'permission-denied') {
-          const permissionError = new FirestorePermissionError({
-            path: docRef.path,
-            operation: 'write',
-            requestResourceData: userData,
-          } satisfies SecurityRuleContext)
-          errorEmitter.emit('permission-error', permissionError)
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Setup Failed",
-            description: "Something went wrong while setting up your gear.",
-          })
-        }
+
+      router.replace("/")
+
+    } catch (error) {
+
+      toast({
+        variant: "destructive",
+        title: "Setup Failed",
+        description: "Something went wrong while setting up your gear.",
       })
+
+      setIsSubmitting(false)
+    }
   }
 
-  const progress = (step / 4) * 100
+  /* ---------------------------
+     LOADING STATE
+  ----------------------------*/
 
-  // Show loading while deciding redirects OR while submitting
-  if (authLoading || (user && profileLoading) || isSubmitting) {
+  if (authLoading || profileLoading || isSubmitting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
         <div className="text-center space-y-4">
@@ -148,154 +158,192 @@ export default function OnboardingPage() {
     )
   }
 
-  // Prevent UI flash if we're redirecting home
-  if (!user || profile?.onboardingComplete === true) return null
+  if (!user) return null
+
+  const progress = (step / 4) * 100
+
+  /* ---------------------------
+     UI
+  ----------------------------*/
 
   return (
     <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
+
       <div className="max-w-2xl w-full space-y-8">
+
         <div className="text-center space-y-4">
+
           <Badge className="bg-primary/10 text-primary border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
             Mission: Personalization
           </Badge>
-          <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tighter">
+
+          <h1 className="text-4xl md:text-5xl font-black tracking-tighter">
             Welcome to your <span className="text-primary italic">Learning Adventure!</span>
           </h1>
-          <p className="text-muted-foreground font-bold italic">Step {step} of 4: Setting up your explorer gear</p>
+
+          <p className="text-muted-foreground font-bold italic">
+            Step {step} of 4
+          </p>
+
           <Progress value={progress} className="h-3 rounded-full max-w-sm mx-auto" />
+
         </div>
 
-        <Card className="rounded-[3rem] border-none shadow-2xl bg-white p-10 md:p-14 relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 h-40 w-40 bg-primary/5 rounded-full blur-3xl" />
-          
+        <Card className="rounded-[3rem] border-none shadow-2xl bg-white p-10 md:p-14">
+
           <CardContent className="p-0 space-y-8">
+
+            {/* STEP 1 */}
+
             {step === 1 && (
-              <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                <div className="h-16 w-16 bg-blue-100 rounded-2xl flex items-center justify-center">
-                  <User className="h-8 w-8 text-blue-600" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-black">What's your name?</h2>
-                  <p className="text-muted-foreground font-medium italic">Every legendary explorer needs a name.</p>
-                </div>
-                <Input 
-                  placeholder="e.g. Alex Starseeker"
-                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary shadow-inner"
+
+              <div className="space-y-6">
+
+                <h2 className="text-3xl font-black">What's your name?</h2>
+
+                <Input
+                  placeholder="Explorer name"
                   value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                 />
+
               </div>
+
             )}
+
+            {/* STEP 2 */}
 
             {step === 2 && (
-              <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                <div className="h-16 w-16 bg-orange-100 rounded-2xl flex items-center justify-center">
-                  <Calendar className="h-8 w-8 text-orange-600" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-black">How old are you?</h2>
-                  <p className="text-muted-foreground font-medium italic">We'll tailor your missions based on your age.</p>
-                </div>
-                <Input 
+
+              <div className="space-y-6">
+
+                <h2 className="text-3xl font-black">How old are you?</h2>
+
+                <Input
                   type="number"
-                  placeholder="e.g. 14"
-                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary shadow-inner"
+                  placeholder="Age"
                   value={formData.age}
-                  onChange={(e) => setFormData({...formData, age: e.target.value})}
+                  onChange={(e) =>
+                    setFormData({ ...formData, age: e.target.value })
+                  }
                 />
+
               </div>
+
             )}
 
+            {/* STEP 3 */}
+
             {step === 3 && (
-              <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                <div className="h-16 w-16 bg-purple-100 rounded-2xl flex items-center justify-center">
-                  <Languages className="h-8 w-8 text-purple-600" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-black">Preferred Language?</h2>
-                  <p className="text-muted-foreground font-medium italic">Which tongue do you speak on your travels?</p>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+              <div className="space-y-6">
+
+                <h2 className="text-3xl font-black">Preferred Language</h2>
+
+                <div className="grid grid-cols-3 gap-3">
+
                   {LANGUAGES.map(lang => (
+
                     <Button
                       key={lang}
                       variant={formData.language === lang ? "default" : "outline"}
-                      className={`h-14 rounded-2xl font-black transition-all ${formData.language === lang ? "shadow-lg shadow-primary/20 scale-105" : ""}`}
-                      onClick={() => setFormData({...formData, language: lang})}
+                      onClick={() =>
+                        setFormData({ ...formData, language: lang })
+                      }
                     >
                       {lang}
                     </Button>
+
                   ))}
+
                 </div>
+
               </div>
+
             )}
+
+            {/* STEP 4 */}
 
             {step === 4 && (
-              <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                <div className="h-16 w-16 bg-green-100 rounded-2xl flex items-center justify-center">
-                  <Sparkles className="h-8 w-8 text-green-600" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-black">Choose your Avatar!</h2>
-                  <p className="text-muted-foreground font-medium italic">How will other explorers see you?</p>
-                </div>
+
+              <div className="space-y-6">
+
+                <h2 className="text-3xl font-black">Choose your Avatar</h2>
+
                 <div className="grid grid-cols-3 gap-6">
+
                   {AVATARS.map((url, i) => (
+
                     <button
                       key={i}
-                      type="button"
-                      onClick={() => setFormData({...formData, avatar: url})}
-                      className={`relative rounded-3xl overflow-hidden border-4 transition-all hover:scale-110 ${
-                        formData.avatar === url ? "border-primary shadow-xl ring-4 ring-primary/20" : "border-transparent"
-                      }`}
+                      onClick={() =>
+                        setFormData({ ...formData, avatar: url })
+                      }
                     >
-                      <Avatar className="h-24 w-24 rounded-none">
+
+                      <Avatar className="h-24 w-24">
+
                         <AvatarImage src={url} />
+
                         <AvatarFallback>EV</AvatarFallback>
+
                       </Avatar>
-                      {formData.avatar === url && (
-                        <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                          <CheckCircle2 className="text-white h-8 w-8" />
-                        </div>
-                      )}
+
                     </button>
+
                   ))}
+
                 </div>
+
               </div>
+
             )}
 
+            {/* NAVIGATION */}
+
             <div className="flex gap-4 pt-6">
+
               {step > 1 && (
-                <Button 
-                  variant="ghost" 
-                  className="h-14 rounded-2xl font-black gap-2 px-8"
-                  onClick={prevStep}
-                  disabled={isSubmitting}
-                >
-                  <ArrowLeft className="h-5 w-5" /> Back
+                <Button onClick={prevStep}>
+                  <ArrowLeft /> Back
                 </Button>
               )}
+
               {step < 4 ? (
-                <Button 
-                  className="flex-1 h-14 rounded-2xl text-lg font-black shadow-xl shadow-primary/20 gap-2"
+
+                <Button
+                  className="flex-1"
                   onClick={nextStep}
-                  disabled={(!formData.name && step === 1) || (!formData.age && step === 2)}
+                  disabled={
+                    (!formData.name && step === 1) ||
+                    (!formData.age && step === 2)
+                  }
                 >
-                  Next Step <ArrowRight className="h-5 w-5" />
+                  Next <ArrowRight />
                 </Button>
+
               ) : (
-                <Button 
-                  className="flex-1 h-14 rounded-2xl text-lg font-black shadow-xl shadow-green-200 gap-2 bg-green-600 hover:bg-green-700"
+
+                <Button
+                  className="flex-1 bg-green-600 hover:bg-green-700"
                   onClick={handleComplete}
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? <Loader2 className="animate-spin" /> : <>Finish Setup <Rocket className="h-5 w-5" /></>}
+                  Finish Setup <Rocket />
                 </Button>
+
               )}
+
             </div>
+
           </CardContent>
+
         </Card>
+
       </div>
+
     </div>
   )
 }
