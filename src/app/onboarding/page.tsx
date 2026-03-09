@@ -65,7 +65,7 @@ export default function OnboardingPage() {
     if (!db || !user) return
     setIsSubmitting(true)
 
-    const ageNum = parseInt(formData.age)
+    const ageNum = parseInt(formData.age) || 0
     // Age groups: 12–16 → Explorer Learning Mode
     const learningMode = (ageNum >= 12 && ageNum <= 16) ? "Explorer Learning Mode" : "Standard Mode"
 
@@ -97,20 +97,38 @@ export default function OnboardingPage() {
         })
         router.push("/")
       })
-      .catch(async (serverError) => {
+      .catch(async (error: any) => {
         setIsSubmitting(false)
-        const permissionError = new FirestorePermissionError({
-          path: userRef.path,
-          operation: 'write',
-          requestResourceData: userData,
-        } satisfies SecurityRuleContext)
-        errorEmitter.emit('permission-error', permissionError)
+        
+        // Handle specialized permission error if applicable
+        if (error.code === 'permission-denied') {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'write',
+            requestResourceData: userData,
+          } satisfies SecurityRuleContext)
+          errorEmitter.emit('permission-error', permissionError)
+        } else {
+          // Handle other errors (network, unavailable, etc)
+          toast({
+            variant: "destructive",
+            title: "Setup Failed",
+            description: "Something went wrong while setting up your gear. Please check your connection and try again!",
+          })
+        }
       })
   }
 
   const progress = (step / 4) * 100
 
-  if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]"><Loader2 className="animate-spin text-primary h-12 w-12" /></div>
+  if (authLoading) return (
+    <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
+      <div className="text-center space-y-4">
+        <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
+        <p className="font-black text-primary animate-pulse">Syncing Explorer Logs...</p>
+      </div>
+    </div>
+  )
 
   return (
     <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
@@ -204,6 +222,7 @@ export default function OnboardingPage() {
                   {AVATARS.map((url, i) => (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => setFormData({...formData, avatar: url})}
                       className={`relative rounded-3xl overflow-hidden border-4 transition-all hover:scale-110 ${
                         formData.avatar === url ? "border-primary shadow-xl ring-4 ring-primary/20" : "border-transparent"
