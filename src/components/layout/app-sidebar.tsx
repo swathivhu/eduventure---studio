@@ -15,7 +15,8 @@ import {
   Map, 
   Lightbulb, 
   ShieldCheck,
-  Compass
+  Compass,
+  Palette
 } from "lucide-react"
 
 import {
@@ -36,6 +37,7 @@ const navItems = [
   { title: "AI Study Buddy", icon: MessageSquare, href: "/study-buddy" },
   { title: "Concept Refiner", icon: Lightbulb, href: "/refiner" },
   { title: "Learning Hub", icon: Video, href: "/learning" },
+  { title: "Art Studio", icon: Palette, href: "/art-studio" },
   { title: "Smart Translator", icon: Languages, href: "/translator" },
   { title: "Quiz Arena", icon: Gamepad2, href: "/games" },
   { title: "Treasure Hunt", icon: Map, href: "/treasure-hunt" },
