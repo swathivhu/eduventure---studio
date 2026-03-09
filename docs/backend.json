@@ -76,15 +76,29 @@
       },
       "required": ["userId", "gameId", "score"]
     },
-    "UserQuizResult": {
-      "title": "User Quiz Result",
-      "description": "Performance data for a user on a specific quiz.",
+    "CuriosityTask": {
+      "title": "Curiosity Task",
+      "description": "An interesting topic or experiment for students to explore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "instructions": { "type": "string" },
+        "rewardXP": { "type": "number" },
+        "image": { "type": "string" }
+      }
+    },
+    "UserCuriosityProgress": {
+      "title": "User Curiosity Progress",
+      "description": "Tracking completion of curiosity tasks per user.",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
-        "quizId": { "type": "string" },
-        "score": { "type": "number" },
-        "totalQuestions": { "type": "number" },
+        "taskId": { "type": "string" },
+        "completed": { "type": "boolean" },
         "completedAt": { "type": "string", "format": "date-time" }
       }
     },
@@ -101,18 +115,6 @@
         "link": { "type": "string" }
       },
       "required": ["message", "type", "timestamp", "isRead"]
-    },
-    "TimetableEntry": {
-      "title": "Timetable Entry",
-      "description": "A scheduled learning task for the week.",
-      "type": "object",
-      "properties": {
-        "day": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
-        "time": { "type": "string", "description": "e.g., 09:00 AM" },
-        "subject": { "type": "string" },
-        "isCompleted": { "type": "boolean" }
-      },
-      "required": ["day", "time", "subject"]
     }
   },
   "auth": {
@@ -131,21 +133,13 @@
       "schema": { "$ref": "#/backend/entities/Quiz" },
       "description": "Subject quizzes."
     },
-    "/users/{userId}/game_scores/{scoreId}": {
-      "schema": { "$ref": "#/backend/entities/GameScore" },
-      "description": "User specific interactive game results."
+    "/curiosity_tasks/{taskId}": {
+      "schema": { "$ref": "#/backend/entities/CuriosityTask" },
+      "description": "Collection of curated curiosity content."
     },
-    "/users/{userId}/quiz_results/{resultId}": {
-      "schema": { "$ref": "#/backend/entities/UserQuizResult" },
-      "description": "User specific quiz performance."
-    },
-    "/users/{userId}/notifications/{notificationId}": {
-      "schema": { "$ref": "#/backend/entities/Notification" },
-      "description": "Student notification history."
-    },
-    "/users/{userId}/timetable/{entryId}": {
-      "schema": { "$ref": "#/backend/entities/TimetableEntry" },
-      "description": "Student's weekly study schedule."
+    "/users/{userId}/curiosity_progress/{progressId}": {
+      "schema": { "$ref": "#/backend/entities/UserCuriosityProgress" },
+      "description": "User specific curiosity task history."
     }
   }
 }

@@ -37,7 +37,7 @@ import { ProfilePanel } from "@/components/profile/profile-panel"
 const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, href: "/" },
   { title: "AI Study Buddy", icon: MessageSquare, href: "/study-buddy" },
-  { title: "Concept Refiner", icon: Lightbulb, href: "/refiner" },
+  { title: "Curiosity Box", icon: Lightbulb, href: "/refiner" },
   { title: "Learning Hub", icon: Video, href: "/learning" },
   { title: "Art Studio", icon: Palette, href: "/art-studio" },
   { title: "Smart Translator", icon: Languages, href: "/translator" },
