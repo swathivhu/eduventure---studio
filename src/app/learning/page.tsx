@@ -28,76 +28,119 @@ import {
 import Image from "next/image"
 
 const subjects = [
-  { name: "Math", icon: Calculator, color: "bg-blue-500" },
   { name: "Science", icon: Beaker, color: "bg-green-500" },
-  { name: "English", icon: Book, color: "bg-orange-500" },
+  { name: "Math", icon: Calculator, color: "bg-blue-500" },
   { name: "Technology", icon: Cpu, color: "bg-purple-500" },
-  { name: "Space & Nature", icon: Telescope, color: "bg-teal-500" },
+  { name: "Nature & Space", icon: Telescope, color: "bg-teal-500" },
+  { name: "English", icon: Book, color: "bg-orange-500" },
 ]
 
 const videoModules = [
+  // Science Section
   { 
-    id: "math-1", 
-    title: "The Mystery of Prime Numbers", 
-    subject: "Math", 
-    duration: "15m", 
-    progress: 80, 
-    rating: 4.9, 
-    img: "https://picsum.photos/seed/math-1/600/400" 
-  },
-  { 
-    id: "science-1", 
-    title: "Quantum Physics for Kids", 
+    id: "sci-1", 
+    title: "The Solar System Explained", 
     subject: "Science", 
-    duration: "22m", 
-    progress: 30, 
-    rating: 5.0, 
-    img: "https://picsum.photos/seed/science-1/600/400" 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.9, 
+    description: "Learn about planets, orbits, and space in a simple way.",
+    img: "https://picsum.photos/seed/solar-system/600/400" 
   },
   { 
-    id: "english-1", 
-    title: "Mastering Storytelling", 
-    subject: "English", 
-    duration: "18m", 
+    id: "sci-2", 
+    title: "How Volcanoes Erupt", 
+    subject: "Science", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.8, 
+    description: "Discover the science behind volcanic eruptions.",
+    img: "https://picsum.photos/seed/volcano-edu/600/400" 
+  },
+  { 
+    id: "sci-3", 
+    title: "The Water Cycle", 
+    subject: "Science", 
+    duration: "4m", 
     progress: 0, 
     rating: 4.7, 
-    img: "https://picsum.photos/seed/english-1/600/400" 
+    description: "Understand evaporation, condensation, and precipitation.",
+    img: "https://picsum.photos/seed/water-cycle/600/400" 
   },
+  // Math Section
+  { 
+    id: "math-1", 
+    title: "Understanding Fractions", 
+    subject: "Math", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.6, 
+    description: "A simple explanation of fractions using visuals.",
+    img: "https://picsum.photos/seed/math-fractions/600/400" 
+  },
+  { 
+    id: "math-2", 
+    title: "Introduction to Algebra", 
+    subject: "Math", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.9, 
+    description: "Learn the basics of algebra and solving equations.",
+    img: "https://picsum.photos/seed/algebra-basics/600/400" 
+  },
+  // Tech Section
   { 
     id: "tech-1", 
-    title: "Robotics and the Future", 
+    title: "What is Artificial Intelligence?", 
     subject: "Technology", 
-    duration: "25m", 
-    progress: 10, 
-    rating: 4.8, 
-    img: "https://picsum.photos/seed/tech-1/600/400" 
+    duration: "5m", 
+    progress: 0, 
+    rating: 5.0, 
+    description: "A beginner-friendly introduction to AI.",
+    img: "https://picsum.photos/seed/ai-tech/600/400" 
   },
+  { 
+    id: "tech-2", 
+    title: "How the Internet Works", 
+    subject: "Technology", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.8, 
+    description: "Understand how websites and networks function.",
+    img: "https://picsum.photos/seed/internet-edu/600/400" 
+  },
+  // Nature & Space Section
   { 
     id: "space-1", 
-    title: "Journey to the Black Hole", 
-    subject: "Space & Nature", 
-    duration: "30m", 
-    progress: 95, 
-    rating: 5.0, 
-    img: "https://picsum.photos/seed/space-1/600/400" 
+    title: "Life on Earth", 
+    subject: "Nature & Space", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.7, 
+    description: "Explore different ecosystems on our planet.",
+    img: "https://picsum.photos/seed/earth-life/600/400" 
   },
   { 
-    id: "nature-1", 
-    title: "Photosynthesis Explained", 
-    subject: "Science", 
-    duration: "12m", 
-    progress: 50, 
-    rating: 4.6, 
-    img: "https://picsum.photos/seed/nature-1/600/400" 
+    id: "space-2", 
+    title: "The Mystery of Black Holes", 
+    subject: "Nature & Space", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 5.0, 
+    description: "Learn what black holes are and how they work.",
+    img: "https://picsum.photos/seed/black-hole-edu/600/400" 
   },
 ]
 
 export default function LearningHub() {
   const [activeFilter, setActiveFilter] = useState("All")
+  const [searchQuery, setSearchQuery] = useState("")
 
-  const filteredVideos = activeFilter === "All" 
-    ? videoModules 
-    : videoModules.filter(v => v.subject === activeFilter)
+  const filteredVideos = videoModules.filter(v => {
+    const matchesFilter = activeFilter === "All" || v.subject === activeFilter;
+    const matchesSearch = v.title.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  })
 
   return (
     <SidebarProvider>
@@ -124,6 +167,8 @@ export default function LearningHub() {
                 <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground" />
                 <Input 
                   placeholder="What mission will you start today?" 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-16 h-16 rounded-[2rem] bg-white border-none shadow-2xl text-xl font-medium focus-visible:ring-primary"
                 />
               </div>
@@ -161,7 +206,7 @@ export default function LearningHub() {
             {/* 3. Featured Player / Hero Area */}
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               <div className="lg:col-span-2">
-                <Link href="/learning/space-1">
+                <Link href="/learning/sci-1">
                   <Card className="group overflow-hidden rounded-[3rem] border-none shadow-2xl relative aspect-video bg-black cursor-pointer adventure-card-hover">
                     <Image 
                       src="https://picsum.photos/seed/featured-vid/1200/800" 
@@ -268,6 +313,7 @@ export default function LearningHub() {
                         </div>
                       </div>
                       <h4 className="text-2xl font-black group-hover:text-primary transition-colors leading-tight tracking-tight flex-1">{video.title}</h4>
+                      <p className="text-sm text-muted-foreground font-medium line-clamp-2">{video.description}</p>
                       
                       <div className="flex items-center justify-between pt-4">
                         <div className="flex -space-x-3">

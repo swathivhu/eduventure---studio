@@ -27,35 +27,108 @@ import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 
 const videoModules = [
+  // Science Section
+  { 
+    id: "sci-1", 
+    title: "The Solar System Explained", 
+    subject: "Science", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.9, 
+    description: "Learn about planets, orbits, and space in a simple way.",
+    img: "https://picsum.photos/seed/solar-system/600/400",
+    videoUrl: "https://www.youtube.com/embed/libKVRa01L8"
+  },
+  { 
+    id: "sci-2", 
+    title: "How Volcanoes Erupt", 
+    subject: "Science", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.8, 
+    description: "Discover the science behind volcanic eruptions.",
+    img: "https://picsum.photos/seed/volcano-edu/600/400",
+    videoUrl: "https://www.youtube.com/embed/T8JcZy6b6qQ"
+  },
+  { 
+    id: "sci-3", 
+    title: "The Water Cycle", 
+    subject: "Science", 
+    duration: "4m", 
+    progress: 0, 
+    rating: 4.7, 
+    description: "Understand evaporation, condensation, and precipitation.",
+    img: "https://picsum.photos/seed/water-cycle/600/400",
+    videoUrl: "https://www.youtube.com/embed/al-do-HGuIk"
+  },
+  // Math Section
   { 
     id: "math-1", 
-    title: "The Mystery of Prime Numbers", 
+    title: "Understanding Fractions", 
     subject: "Math", 
-    duration: "15m", 
-    progress: 80, 
-    rating: 4.9, 
-    description: "Dive deep into the fascinating world of prime numbers. Discover why they are the building blocks of mathematics and how they are used in modern cryptography.",
-    img: "https://picsum.photos/seed/math-1/600/400" 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.6, 
+    description: "A simple explanation of fractions using visuals.",
+    img: "https://picsum.photos/seed/math-fractions/600/400",
+    videoUrl: "https://www.youtube.com/embed/libKVRa01L8"
   },
   { 
-    id: "science-1", 
-    title: "Quantum Physics for Kids", 
-    subject: "Science", 
-    duration: "22m", 
-    progress: 30, 
-    rating: 5.0, 
-    description: "Ever wondered how particles can be in two places at once? Join us as we explore the weird and wonderful world of quantum mechanics, simplified for young explorers.",
-    img: "https://picsum.photos/seed/science-1/600/400" 
+    id: "math-2", 
+    title: "Introduction to Algebra", 
+    subject: "Math", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.9, 
+    description: "Learn the basics of algebra and solving equations.",
+    img: "https://picsum.photos/seed/algebra-basics/600/400",
+    videoUrl: "https://www.youtube.com/embed/T8JcZy6b6qQ"
   },
+  // Tech Section
+  { 
+    id: "tech-1", 
+    title: "What is Artificial Intelligence?", 
+    subject: "Technology", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 5.0, 
+    description: "A beginner-friendly introduction to AI.",
+    img: "https://picsum.photos/seed/ai-tech/600/400",
+    videoUrl: "https://www.youtube.com/embed/al-do-HGuIk"
+  },
+  { 
+    id: "tech-2", 
+    title: "How the Internet Works", 
+    subject: "Technology", 
+    duration: "6m", 
+    progress: 0, 
+    rating: 4.8, 
+    description: "Understand how websites and networks function.",
+    img: "https://picsum.photos/seed/internet-edu/600/400",
+    videoUrl: "https://www.youtube.com/embed/libKVRa01L8"
+  },
+  // Nature & Space Section
   { 
     id: "space-1", 
-    title: "Journey to the Black Hole", 
-    subject: "Space & Nature", 
-    duration: "30m", 
-    progress: 95, 
+    title: "Life on Earth", 
+    subject: "Nature & Space", 
+    duration: "5m", 
+    progress: 0, 
+    rating: 4.7, 
+    description: "Explore different ecosystems on our planet.",
+    img: "https://picsum.photos/seed/earth-life/600/400",
+    videoUrl: "https://www.youtube.com/embed/T8JcZy6b6qQ"
+  },
+  { 
+    id: "space-2", 
+    title: "The Mystery of Black Holes", 
+    subject: "Nature & Space", 
+    duration: "6m", 
+    progress: 0, 
     rating: 5.0, 
-    description: "Buckle up for a trip beyond the event horizon. Learn what happens to light and time as we approach one of the universe's most mysterious objects.",
-    img: "https://picsum.photos/seed/space-1/600/400" 
+    description: "Learn what black holes are and how they work.",
+    img: "https://picsum.photos/seed/black-hole-edu/600/400",
+    videoUrl: "https://www.youtube.com/embed/al-do-HGuIk"
   },
 ]
 
@@ -109,25 +182,40 @@ export default function VideoPlayerPage() {
             {/* 1. Video Player Area */}
             <div className="space-y-6">
               <Card className="rounded-[3rem] overflow-hidden border-8 border-white shadow-2xl relative aspect-video bg-black group">
-                <Image 
-                  src={video.img} 
-                  fill 
-                  alt={video.title} 
-                  className={`object-cover transition-opacity duration-700 ${isPlaying ? 'opacity-40' : 'opacity-70'}`}
-                />
+                {!isPlaying ? (
+                  <div className="relative w-full h-full">
+                    <Image 
+                      src={video.img} 
+                      fill 
+                      alt={video.title} 
+                      className="object-cover opacity-70"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Button 
+                        size="icon" 
+                        onClick={() => setIsPlaying(true)}
+                        className="h-24 w-24 rounded-full bg-primary/90 text-white hover:scale-110 hover:bg-primary transition-all shadow-2xl"
+                      >
+                        <Play className="h-10 w-10 fill-white translate-x-1" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <iframe 
+                    width="100%" 
+                    height="100%" 
+                    src={`${video.videoUrl}?autoplay=1`} 
+                    title={video.title}
+                    frameBorder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    referrerPolicy="strict-origin-when-cross-origin" 
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                )}
                 
-                {/* Simulated Play Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  {!isPlaying && (
-                    <Button 
-                      size="icon" 
-                      onClick={() => setIsPlaying(true)}
-                      className="h-24 w-24 rounded-full bg-primary/90 text-white hover:scale-110 hover:bg-primary transition-all shadow-2xl"
-                    >
-                      <Play className="h-10 w-10 fill-white translate-x-1" />
-                    </Button>
-                  )}
-                  {isPlaying && videoProgress === 100 && (
+                {isPlaying && videoProgress === 100 && (
+                  <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60">
                     <div className="bg-white/90 backdrop-blur-md p-8 rounded-[2.5rem] text-center space-y-4 animate-in zoom-in-95">
                       <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
                       <h3 className="text-2xl font-black">Mission Accomplished!</h3>
@@ -135,34 +223,21 @@ export default function VideoPlayerPage() {
                         {isCompleted ? 'Rewards Collected' : 'Collect +20 XP'}
                       </Button>
                     </div>
-                  )}
-                </div>
-
-                {/* Video Controls Bar */}
-                <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="space-y-1">
-                    <Progress value={videoProgress} className="h-2 bg-white/20" />
-                    <div className="flex justify-between text-[10px] font-bold text-white uppercase tracking-widest">
-                      <span>{Math.floor(videoProgress * 0.15)}:00</span>
-                      <span>{video.duration}</span>
-                    </div>
                   </div>
-                  <div className="flex items-center justify-between text-white">
-                    <div className="flex items-center gap-6">
-                      <button onClick={() => setIsPlaying(!isPlaying)} className="hover:scale-110 transition-transform">
-                        {isPlaying ? <Pause className="h-6 w-6 fill-white" /> : <Play className="h-6 w-6 fill-white" />}
-                      </button>
-                      <button className="hover:scale-110 transition-transform"><RotateCcw className="h-6 w-6" /></button>
-                      <div className="flex items-center gap-2">
-                        <Volume2 className="h-6 w-6" />
-                        <div className="w-20 h-1.5 bg-white/20 rounded-full"><div className="w-3/4 h-full bg-white rounded-full" /></div>
+                )}
+
+                {/* Simulated Overlay Controls (only visible when not using real iframe for simulation purposes, but here we use a real iframe, so we'll just show info) */}
+                {!isPlaying && (
+                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4">
+                    <div className="space-y-1">
+                      <Progress value={videoProgress} className="h-2 bg-white/20" />
+                      <div className="flex justify-between text-[10px] font-bold text-white uppercase tracking-widest">
+                        <span>Ready?</span>
+                        <span>{video.duration}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6">
-                      <button className="hover:scale-110 transition-transform"><Maximize2 className="h-6 w-6" /></button>
-                    </div>
                   </div>
-                </div>
+                )}
               </Card>
 
               {/* 2. Video Info & Actions */}
@@ -185,10 +260,8 @@ export default function VideoPlayerPage() {
                 <div className="w-full lg:w-auto space-y-4">
                   <Card className="p-6 rounded-[2rem] border-none shadow-xl bg-white space-y-6 min-w-[300px]">
                     <div className="flex items-center justify-between font-black">
-                      <span className="text-sm uppercase tracking-widest text-muted-foreground">Completion</span>
-                      <span className="text-primary">{videoProgress}%</span>
+                      <span className="text-sm uppercase tracking-widest text-muted-foreground">Manual Completion</span>
                     </div>
-                    <Progress value={videoProgress} className="h-3 bg-muted" />
                     <div className="pt-2">
                       <Button 
                         onClick={handleComplete} 
@@ -230,21 +303,20 @@ export default function VideoPlayerPage() {
                                 <span className="font-black text-sm">Explorer #{i + 100}</span>
                                 <span className="text-[10px] font-bold text-muted-foreground uppercase">2 hours ago</span>
                               </div>
-                              <p className="text-sm font-medium text-foreground/80">This video made the concept so much easier to understand! Can we have more examples on the event horizon?</p>
+                              <p className="text-sm font-medium text-foreground/80">This video made the concept so much easier to understand! Can we have more examples?</p>
                             </div>
                           </div>
                         ))}
                       </div>
                     </div>
-                  </div>
-                </Card>
-              </div>
+                  </Card>
+                </div>
 
               <div className="space-y-6">
                 <h3 className="text-2xl font-black flex items-center gap-2">
                   <ChevronRight className="h-6 w-6 text-accent" /> Up Next
                 </h3>
-                {videoModules.filter(v => v.id !== videoId).map(next => (
+                {videoModules.filter(v => v.id !== videoId).slice(0, 4).map(next => (
                   <Card key={next.id} onClick={() => router.push(`/learning/${next.id}`)} className="group rounded-[2rem] border-none shadow-md bg-white p-4 cursor-pointer adventure-card-hover">
                     <div className="flex gap-4">
                       <div className="relative h-20 w-32 shrink-0 rounded-2xl overflow-hidden">
