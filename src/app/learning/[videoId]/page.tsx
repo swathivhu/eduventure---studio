@@ -179,7 +179,6 @@ export default function VideoPlayerPage() {
           </header>
 
           <main className="p-4 md:p-8 max-w-6xl mx-auto space-y-8 w-full animate-in fade-in duration-500">
-            {/* 1. Video Player Area */}
             <div className="space-y-6">
               <Card className="rounded-[3rem] overflow-hidden border-8 border-white shadow-2xl relative aspect-video bg-black group">
                 {!isPlaying ? (
@@ -226,7 +225,6 @@ export default function VideoPlayerPage() {
                   </div>
                 )}
 
-                {/* Simulated Overlay Controls (only visible when not using real iframe for simulation purposes, but here we use a real iframe, so we'll just show info) */}
                 {!isPlaying && (
                   <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4">
                     <div className="space-y-1">
@@ -240,7 +238,6 @@ export default function VideoPlayerPage() {
                 )}
               </Card>
 
-              {/* 2. Video Info & Actions */}
               <div className="flex flex-col lg:flex-row gap-8 justify-between items-start">
                 <div className="flex-1 space-y-4">
                   <div className="flex items-center gap-3">
@@ -279,7 +276,6 @@ export default function VideoPlayerPage() {
               </div>
             </div>
 
-            {/* 3. Next Lessons & Discussion */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               <div className="lg:col-span-2 space-y-6">
                 <h3 className="text-2xl font-black flex items-center gap-2">
