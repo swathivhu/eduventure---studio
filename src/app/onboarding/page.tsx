@@ -65,7 +65,8 @@ export default function OnboardingPage() {
     setIsSubmitting(true)
 
     const ageNum = parseInt(formData.age)
-    const learningMode = (ageNum >= 12 && ageNum <= 16) ? "Explorer Learning Mode" : "Discovery Mode"
+    // Age groups: 12–16 → Explorer Learning Mode
+    const learningMode = (ageNum >= 12 && ageNum <= 16) ? "Explorer Learning Mode" : "Standard Mode"
 
     const userData = {
       uid: user.uid,
@@ -85,7 +86,7 @@ export default function OnboardingPage() {
 
     const userRef = doc(db, "users", user.uid)
 
-    // Using non-blocking pattern for Firestore write
+    // Using non-blocking pattern for Firestore write as per guidelines
     setDoc(userRef, userData, { merge: true })
       .then(() => {
         toast({
@@ -108,10 +109,10 @@ export default function OnboardingPage() {
 
   const progress = (step / 4) * 100
 
-  if (authLoading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>
+  if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]"><Loader2 className="animate-spin text-primary h-12 w-12" /></div>
 
   return (
-    <div className="min-h-screen bg-[#f0f9ff] flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
       <div className="max-w-2xl w-full space-y-8">
         <div className="text-center space-y-4">
           <Badge className="bg-primary/10 text-primary border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
@@ -120,7 +121,7 @@ export default function OnboardingPage() {
           <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tighter">
             Welcome to your <span className="text-primary italic">Learning Adventure!</span>
           </h1>
-          <p className="text-muted-foreground font-bold">Step {step} of 4: Setting up your explorer gear</p>
+          <p className="text-muted-foreground font-bold italic">Step {step} of 4: Setting up your explorer gear</p>
           <Progress value={progress} className="h-3 rounded-full max-w-sm mx-auto" />
         </div>
 
@@ -139,7 +140,7 @@ export default function OnboardingPage() {
                 </div>
                 <Input 
                   placeholder="e.g. Alex Starseeker"
-                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary"
+                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary shadow-inner"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                 />
@@ -158,7 +159,7 @@ export default function OnboardingPage() {
                 <Input 
                   type="number"
                   placeholder="e.g. 14"
-                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary"
+                  className="h-16 rounded-2xl border-2 text-xl font-bold px-6 focus-visible:ring-primary shadow-inner"
                   value={formData.age}
                   onChange={(e) => setFormData({...formData, age: e.target.value})}
                 />
@@ -179,7 +180,7 @@ export default function OnboardingPage() {
                     <Button
                       key={lang}
                       variant={formData.language === lang ? "default" : "outline"}
-                      className={`h-14 rounded-2xl font-black ${formData.language === lang ? "shadow-lg shadow-primary/20 scale-105" : ""}`}
+                      className={`h-14 rounded-2xl font-black transition-all ${formData.language === lang ? "shadow-lg shadow-primary/20 scale-105" : ""}`}
                       onClick={() => setFormData({...formData, language: lang})}
                     >
                       {lang}
@@ -237,7 +238,7 @@ export default function OnboardingPage() {
                 <Button 
                   className="flex-1 h-14 rounded-2xl text-lg font-black shadow-xl shadow-primary/20 gap-2"
                   onClick={nextStep}
-                  disabled={!formData.name && step === 1 || !formData.age && step === 2}
+                  disabled={(!formData.name && step === 1) || (!formData.age && step === 2)}
                 >
                   Next Step <ArrowRight className="h-5 w-5" />
                 </Button>
