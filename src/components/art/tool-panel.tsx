@@ -11,12 +11,14 @@ import {
   Star, 
   Stamp,
   Trash2,
-  Type,
+  Type
+} from "lucide-react"
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
-} from "lucide-react"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 interface ToolPanelProps {
@@ -47,7 +49,7 @@ export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps)
                 size="icon" 
                 className={cn(
                   "h-12 w-12 rounded-2xl transition-all",
-                  activeTool === t.id ? "bg-indigo-600 scale-110 shadow-lg" : "hover:bg-indigo-50"
+                  activeTool === t.id ? "bg-indigo-600 scale-110 shadow-lg text-white" : "hover:bg-indigo-50"
                 )}
                 onClick={() => onToolChange(t.id)}
               >
