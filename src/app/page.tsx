@@ -1,6 +1,7 @@
+
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -32,8 +33,11 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { MissionPanel } from "@/components/mission/mission-panel"
 
 export default function Dashboard() {
+  const [missionOpen, setMissionOpen] = useState(false)
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen bg-background w-full">
@@ -86,7 +90,10 @@ export default function Dashboard() {
                   Complete today&apos;s missions to unlock the <span className="text-accent italic">"Space Pioneer"</span> badge!
                 </p>
                 <div className="flex flex-wrap gap-4 pt-2">
-                  <Button className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl shadow-black/10 transition-all active:scale-95">
+                  <Button 
+                    className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl shadow-black/10 transition-all active:scale-95"
+                    onClick={() => setMissionOpen(true)}
+                  >
                     Launch Mission
                   </Button>
                 </div>
@@ -254,6 +261,9 @@ export default function Dashboard() {
               </div>
             </section>
           </main>
+
+          {/* Mission Panel Overlay */}
+          <MissionPanel open={missionOpen} onOpenChange={setMissionOpen} />
         </SidebarInset>
       </div>
     </SidebarProvider>

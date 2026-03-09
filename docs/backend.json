@@ -55,6 +55,43 @@
         "dataUri": { "type": "string", "description": "Base64 encoded image data." },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "Mission": {
+      "title": "Mission",
+      "description": "A set of learning tasks for a specific quest.",
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string" },
+        "title": { "type": "string" },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "title": { "type": "string" },
+              "xp": { "type": "number" }
+            }
+          }
+        },
+        "xpReward": { "type": "number" },
+        "badgeReward": { "type": "string" }
+      }
+    },
+    "UserMissionProgress": {
+      "title": "User Mission Progress",
+      "description": "Tracking progress of a user on a specific mission.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "missionId": { "type": "string" },
+        "completedTasks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "progress": { "type": "number" }
+      }
     }
   },
   "auth": {
@@ -76,6 +113,14 @@
     "/users/{userId}/artworks/{artworkId}": {
       "schema": { "$ref": "#/backend/entities/Artwork" },
       "description": "Collection of student-created designs."
+    },
+    "/missions/{missionId}": {
+      "schema": { "$ref": "#/backend/entities/Mission" },
+      "description": "Definition of a learning mission."
+    },
+    "/users/{userId}/user_missions/{missionId}": {
+      "schema": { "$ref": "#/backend/entities/UserMissionProgress" },
+      "description": "User specific progress for a mission."
     }
   }
 }
