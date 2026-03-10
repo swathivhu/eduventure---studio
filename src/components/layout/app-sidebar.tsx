@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -48,7 +47,7 @@ const navItems = [
 const accountItems = [
   { title: "Mission Planner", icon: Calendar, href: "/planner" },
   { title: "Achievements", icon: Trophy, href: "/achievements" },
-  { title: "Streaks", icon: Flame, href: "/streaks" },
+  { title: "Streak", icon: Flame, href: "/streak" },
   { title: "Parent Portal", icon: ShieldCheck, href: "/parent" },
 ]
 
