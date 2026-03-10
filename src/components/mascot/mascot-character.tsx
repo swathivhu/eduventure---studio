@@ -2,7 +2,7 @@
 
 import React from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bot, Sparkles } from "lucide-react"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 export type MascotState = 'idle' | 'happy' | 'wave' | 'celebrate' | 'thinking'
@@ -22,51 +22,66 @@ export function MascotCharacter({
 }: MascotCharacterProps) {
   
   const sizeClasses = {
-    sm: "h-12 w-12",
-    md: "h-20 w-20",
-    lg: "h-32 w-32",
-    xl: "h-48 w-48"
+    sm: "h-16 w-16",
+    md: "h-24 w-24",
+    lg: "h-40 w-40",
+    xl: "h-64 w-64"
   }
 
-  const iconSizes = {
-    sm: 24,
-    md: 40,
-    lg: 64,
-    xl: 96
+  const imageDimensions = {
+    sm: 64,
+    md: 96,
+    lg: 160,
+    xl: 256
+  }
+
+  // Map state to the specific owl image
+  const getMascotImage = () => {
+    switch (state) {
+      case 'happy':
+        return '/mascot/owl-dance.png'
+      case 'celebrate':
+        return '/mascot/owl-celebrate.png'
+      case 'thinking':
+        return '/mascot/owl-thinking.png'
+      case 'wave':
+      case 'idle':
+      default:
+        return '/mascot/owl-wave.png'
+    }
   }
 
   const getAnimation = () => {
     switch (state) {
       case 'happy':
         return {
-          y: [0, -20, 0],
-          scale: [1, 1.1, 1],
+          y: [0, -15, 0],
           rotate: [0, 5, -5, 0],
-          transition: { duration: 0.5, repeat: Infinity }
-        }
-      case 'wave':
-        return {
-          rotate: [0, 15, -15, 15, -15, 0],
-          transition: { duration: 1.5, repeat: Infinity }
+          transition: { duration: 0.6, repeat: Infinity }
         }
       case 'celebrate':
         return {
-          scale: [1, 1.2, 1],
-          y: [0, -30, 0, -15, 0],
-          rotate: [0, 10, -10, 10, -10, 0],
+          scale: [1, 1.1, 1],
+          y: [0, -25, 0],
+          rotate: [0, 10, -10, 10, 0],
           transition: { duration: 0.8, repeat: Infinity }
         }
       case 'thinking':
         return {
-          opacity: [1, 0.7, 1],
-          scale: [1, 0.98, 1],
+          x: [0, -2, 2, -2, 0],
+          opacity: [1, 0.9, 1],
+          transition: { duration: 2, repeat: Infinity }
+        }
+      case 'wave':
+        return {
+          rotate: [0, 10, -10, 10, -10, 0],
           transition: { duration: 2, repeat: Infinity }
         }
       case 'idle':
       default:
         return {
-          y: [0, -10, 0],
-          transition: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+          y: [0, -8, 0],
+          transition: { duration: 4, repeat: Infinity, ease: "easeInOut" }
         }
     }
   }
@@ -79,13 +94,13 @@ export function MascotCharacter({
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-24 z-20"
+            className="absolute -top-28 z-20"
           >
-            <div className="bg-white px-6 py-3 rounded-[2rem] shadow-2xl border-4 border-primary/10 relative min-w-[200px] max-w-[280px]">
-              <p className="text-xs font-black text-slate-700 italic text-center leading-relaxed">
+            <div className="bg-white px-6 py-4 rounded-[2.5rem] shadow-2xl border-4 border-primary/10 relative min-w-[220px] max-w-[300px]">
+              <p className="text-sm font-black text-slate-700 italic text-center leading-relaxed">
                 "{message}"
               </p>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-4 border-r-4 border-primary/10 rotate-45" />
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 bg-white border-b-4 border-r-4 border-primary/10 rotate-45" />
             </div>
           </motion.div>
         )}
@@ -94,45 +109,28 @@ export function MascotCharacter({
       <motion.div
         animate={getAnimation()}
         className={cn(
-          "rounded-[2.5rem] flex items-center justify-center shadow-xl border-4 border-white transition-colors relative overflow-hidden",
-          state === 'celebrate' ? "bg-accent shadow-accent/20" : "bg-primary shadow-primary/20",
+          "relative flex items-center justify-center transition-all",
           sizeClasses[size]
         )}
       >
-        <div className="relative">
-          <Bot size={iconSizes[size]} className="text-white opacity-20" />
-          
-          {/* Custom Face Overlay to make it a "Character" */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-            <div className="flex gap-2">
-              <motion.div 
-                animate={state === 'thinking' ? { scaleY: [1, 0.2, 1] } : {}}
-                transition={{ repeat: Infinity, duration: 3 }}
-                className="w-2 h-2 bg-white rounded-full" 
-              />
-              <motion.div 
-                animate={state === 'thinking' ? { scaleY: [1, 0.2, 1] } : {}}
-                transition={{ repeat: Infinity, duration: 3, delay: 0.1 }}
-                className="w-2 h-2 bg-white rounded-full" 
-              />
-            </div>
-            <motion.div 
-              animate={state === 'happy' || state === 'celebrate' ? { scale: [1, 1.2, 1] } : {}}
-              className={cn(
-                "w-4 h-1 bg-white rounded-full",
-                (state === 'happy' || state === 'celebrate') ? "h-2 rounded-b-full" : ""
-              )} 
-            />
-          </div>
-        </div>
+        <Image 
+          src={getMascotImage()} 
+          alt="Owl Mascot"
+          width={imageDimensions[size]}
+          height={imageDimensions[size]}
+          className="object-contain"
+          priority
+        />
         
+        {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
           <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-            className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="absolute -top-4 -right-4 text-yellow-400"
           >
-            <Sparkles size={iconSizes[size] * 1.5} className="text-white" />
+            ✨
           </motion.div>
         )}
       </motion.div>
