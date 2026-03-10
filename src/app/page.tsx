@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
@@ -27,7 +28,8 @@ import {
   Zap,
   TrendingUp,
   Loader2,
-  Trophy
+  Trophy,
+  ArrowRight
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -42,7 +44,6 @@ const DEFAULT_MISSIONS = [
 ]
 
 export default function Dashboard() {
-
   const { user, loading: authLoading } = useUser()
   const db = useFirestore()
   const router = useRouter()
@@ -54,26 +55,17 @@ export default function Dashboard() {
   const missionsQuery = useMemo(() => collection(db, "missions"), [db])
   const { data: dbMissions } = useCollection(missionsQuery)
 
-  const videosQuery = useMemo(() => query(collection(db, "videos"), limit(3)), [db])
-  const { data: dbVideos } = useCollection(videosQuery)
-
   useEffect(() => {
-
     if (authLoading) return
-
     if (!user) {
       router.replace("/login")
       return
     }
-
     if (profileLoading) return
-
-    // redirect only if profile exists and onboarding incomplete
     if (profile && profile.onboardingComplete !== true) {
       router.replace("/onboarding")
       return
     }
-
   }, [user, authLoading, profile, profileLoading, router])
 
   const displayMissions = useMemo(() => {
@@ -86,161 +78,96 @@ export default function Dashboard() {
       <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
         <div className="text-center space-y-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-          <p className="font-black text-primary animate-pulse">
-            Loading your learning adventure...
-          </p>
+          <p className="font-black text-primary animate-pulse">Loading your learning adventure...</p>
         </div>
       </div>
     )
   }
 
-  if (!user) return null
-
-  if (!profile) return null
+  if (!user || !profile) return null
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen bg-background w-full">
-
         <AppSidebar />
-
         <SidebarInset>
-
           <header className="flex h-20 items-center justify-between px-6 border-b bg-white/70 backdrop-blur-md sticky top-0 z-20">
-
             <div className="flex items-center gap-4">
-
               <SidebarTrigger />
-
               <div className="flex items-center gap-3">
-
                 <Avatar className="h-10 w-10 border-2 border-primary shadow-sm">
                   <AvatarImage src={profile.avatarUrl || "https://picsum.photos/seed/student-1/100/100"} />
-                  <AvatarFallback>
-                    {profile.displayName?.charAt(0) || "E"}
-                  </AvatarFallback>
+                  <AvatarFallback>{profile.displayName?.charAt(0) || "E"}</AvatarFallback>
                 </Avatar>
-
                 <div>
-                  <h1 className="text-lg font-black text-foreground leading-none">
-                    Welcome back, {profile.displayName || "Explorer"}! 🚀
-                  </h1>
-
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    {profile.learningMode || "Ready for today's adventure?"}
-                  </p>
+                  <h1 className="text-lg font-black text-foreground leading-none">Welcome back, {profile.displayName || "Explorer"}! 🚀</h1>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{profile.learningMode || "Ready for today's adventure?"}</p>
                 </div>
-
               </div>
-
             </div>
 
             <div className="flex items-center gap-3 md:gap-6">
-
-              <div className="hidden sm:flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-2xl font-black border border-orange-200">
+              <Link href="/streak" className="hidden sm:flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-2xl font-black border border-orange-200 hover:bg-orange-200 transition-colors">
                 <Flame className="h-5 w-5 fill-orange-500 animate-pulse" />
                 <span>{profile.streak || 0} Day Streak</span>
-              </div>
-
+              </Link>
               <div className="hidden md:flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-2xl font-black border border-yellow-200">
                 <Zap className="h-5 w-5 fill-yellow-500 text-yellow-600" />
                 <span>{profile.xp?.toLocaleString() || 0} XP</span>
               </div>
-
               <NotificationBell />
-
             </div>
-
           </header>
 
           <main className="p-6 md:p-10 space-y-12 max-w-7xl mx-auto animate-in fade-in duration-700 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Hero Banner */}
+              <section className="lg:col-span-2 relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary to-accent p-8 md:p-12 text-white shadow-2xl border-4 border-white/20">
+                <div className="relative z-10 space-y-6">
+                  <Badge className="bg-white/20 text-white border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">Active Quest: Mars Colonization</Badge>
+                  <h2 className="text-4xl md:text-6xl font-black tracking-tighter">Your Journey Continues...</h2>
+                  <p className="text-lg opacity-90 font-medium max-w-md">Complete today's missions to unlock the <span className="text-accent italic"> "Space Pioneer"</span> badge!</p>
+                  <Button className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl" onClick={() => setMissionOpen(true)}>Launch Mission</Button>
+                </div>
+              </section>
 
-            <section className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary to-accent p-8 md:p-12 text-white shadow-2xl border-4 border-white/20">
-
-              <div className="relative z-10 max-w-2xl space-y-6">
-
-                <Badge className="bg-white/20 text-white border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
-                  Active Quest: Mars Colonization
-                </Badge>
-
-                <h2 className="text-4xl md:text-6xl font-black tracking-tighter">
-                  Your Journey Continues...
-                </h2>
-
-                <p className="text-lg opacity-90 font-medium max-w-md">
-                  Complete today's missions to unlock the
-                  <span className="text-accent italic"> "Space Pioneer"</span> badge!
-                </p>
-
-                <Button
-                  className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl"
-                  onClick={() => setMissionOpen(true)}
-                >
-                  Launch Mission
+              {/* Streak Widget */}
+              <Card className="rounded-[3rem] border-none shadow-xl bg-white p-8 flex flex-col justify-between items-center text-center space-y-4">
+                <div className="space-y-2">
+                  <div className="h-20 w-20 bg-orange-100 rounded-[2rem] flex items-center justify-center mx-auto">
+                    <Flame className="h-10 w-10 text-orange-500 fill-orange-500" />
+                  </div>
+                  <h3 className="text-2xl font-black">{profile.streak || 0} Day Streak!</h3>
+                  <p className="text-sm font-bold text-muted-foreground">You're doing great, {profile.displayName}! One more lesson to keep the fire alive.</p>
+                </div>
+                <Button variant="outline" className="w-full rounded-xl font-black border-orange-200 text-orange-600 hover:bg-orange-50" asChild>
+                  <Link href="/streak">View Rewards <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
-
-              </div>
-
-            </section>
+              </Card>
+            </div>
 
             <section className="space-y-8">
-
-              <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
-                <Calendar className="h-8 w-8 text-primary" />
-                Daily Learning Adventure
-              </h3>
-
+              <h3 className="text-3xl font-black flex items-center gap-4 text-foreground"><Calendar className="h-8 w-8 text-primary" /> Daily Learning Adventure</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
                 {displayMissions.slice(0, 4).map((plan: any, i: number) => (
-
-                  <Card key={plan.id || i} className="overflow-hidden rounded-[2.5rem] shadow-xl bg-white">
-
+                  <Card key={plan.id || i} className="overflow-hidden rounded-[2.5rem] shadow-xl bg-white group hover:-translate-y-2 transition-transform cursor-pointer">
                     <div className="relative h-44">
-
-                      <Image
-                        src={plan.img}
-                        fill
-                        alt={plan.title}
-                        className="object-cover"
-                      />
-
+                      <Image src={plan.img} fill alt={plan.title} className="object-cover group-hover:scale-110 transition-transform duration-500" />
                     </div>
-
                     <CardContent className="p-6 space-y-4">
-
-                      <h4 className="text-xl font-black">
-                        {plan.title}
-                      </h4>
-
+                      <h4 className="text-xl font-black leading-tight h-12 line-clamp-2">{plan.title}</h4>
                       <div className="flex items-center justify-between">
-
-                        <span className="text-sm font-black text-primary">
-                          {plan.xp}
-                        </span>
-
-                        <Button size="sm" className="rounded-xl font-black">
-                          Play
-                        </Button>
-
+                        <span className="text-sm font-black text-primary">{plan.xp}</span>
+                        <Button size="sm" className="rounded-xl font-black">Play</Button>
                       </div>
-
                     </CardContent>
-
                   </Card>
-
                 ))}
-
               </div>
-
             </section>
-
           </main>
-
           <MissionPanel open={missionOpen} onOpenChange={setMissionOpen} />
-
         </SidebarInset>
-
       </div>
     </SidebarProvider>
   )

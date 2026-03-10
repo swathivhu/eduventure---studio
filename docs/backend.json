@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -13,6 +14,8 @@
         "xp": { "type": "number", "description": "Total experience points earned." },
         "level": { "type": "number" },
         "streak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "lastActiveDate": { "type": "string", "format": "date-time" },
         "missionsCompleted": { "type": "number" },
         "avatarUrl": { "type": "string" },
         "preferredLanguage": { "type": "string" },
@@ -72,29 +75,6 @@
         "xpValue": { "type": "number" }
       },
       "required": ["title", "subject", "videoUrl"]
-    },
-    "Quiz": {
-      "title": "Quiz",
-      "description": "A collection of questions for a specific subject.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "subject": { "type": "string" },
-        "difficulty": { "type": "string" },
-        "questions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "question": { "type": "string" },
-              "options": { "type": "array", "items": { "type": "string" } },
-              "correctAnswer": { "type": "string" }
-            }
-          }
-        }
-      },
-      "required": ["title", "subject", "questions"]
     },
     "Mission": {
       "title": "Learning Mission",
