@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from "react"
@@ -19,32 +20,35 @@ interface ColorPaletteProps {
 
 export function ColorPalette({ currentColor, currentSize, onColorChange, onSizeChange }: ColorPaletteProps) {
   return (
-    <div className="bg-white p-4 rounded-[2.5rem] shadow-lg flex flex-wrap items-center justify-between border-none w-full">
-      <div className="flex gap-2">
+    <div className="flex flex-wrap items-center justify-between w-full h-12">
+      <div className="flex gap-2.5">
         {COLORS.map((c) => (
           <button
             key={c}
             onClick={() => onColorChange(c)}
             className={cn(
-              "h-8 w-8 rounded-full border-2 transition-transform hover:scale-125",
-              currentColor === c ? "border-indigo-600 scale-125 shadow-md" : "border-white"
+              "h-7 w-7 rounded-full border-2 transition-all hover:scale-125 hover:shadow-lg",
+              currentColor === c ? "border-indigo-600 scale-125 shadow-md ring-2 ring-indigo-100" : "border-white shadow-sm"
             )}
             style={{ backgroundColor: c }}
           />
         ))}
       </div>
+      
+      <div className="h-6 w-px bg-slate-200 mx-6" />
+
       <div className="flex items-center gap-6">
-        <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Brush Size</span>
-        <div className="flex items-center gap-3">
+        <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest hidden sm:inline">Brush Weight</span>
+        <div className="flex items-center gap-4">
           {SIZES.map((s) => (
             <button
               key={s}
               onClick={() => onSizeChange(s)}
               className={cn(
-                "rounded-full transition-all hover:bg-indigo-100",
-                currentSize === s ? "bg-indigo-200 ring-4 ring-indigo-50" : "bg-muted"
+                "rounded-full transition-all hover:bg-indigo-50 border-2",
+                currentSize === s ? "bg-indigo-600 border-indigo-100 shadow-md scale-110" : "bg-slate-100 border-transparent"
               )}
-              style={{ width: `${10 + s/3}px`, height: `${10 + s/3}px` }}
+              style={{ width: `${12 + s/4}px`, height: `${12 + s/4}px` }}
             />
           ))}
         </div>
