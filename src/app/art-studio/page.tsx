@@ -57,11 +57,12 @@ import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { Slider } from "@/components/ui/slider"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 const CREATIVE_TOOLS = [
   { id: 'select', icon: MousePointer2, label: 'Select' },
@@ -125,10 +126,11 @@ export default function CreativeWorkspace() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-slate-50 w-full overflow-hidden">
+      <div className="flex min-h-screen w-full bg-slate-50">
         <AppSidebar />
-        <SidebarInset className="flex flex-col">
+        <SidebarInset className="flex flex-col min-h-screen">
           
+          {/* Main Top Header */}
           <header className="h-16 bg-white border-b shadow-sm z-50 flex items-center justify-between px-6 sticky top-0 shrink-0">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
@@ -152,6 +154,7 @@ export default function CreativeWorkspace() {
             </div>
           </header>
 
+          {/* Sub-Header / Horizontal Creative Toolbar */}
           <div className="bg-white border-b shadow-sm sticky top-16 z-40 px-6 py-2 shrink-0">
             <div className="max-w-[1800px] mx-auto flex items-center justify-between gap-8">
               <div className="flex items-center gap-1">
@@ -190,7 +193,7 @@ export default function CreativeWorkspace() {
 
               <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl">
                 {[
-                  { id: 'art', label: 'Art', icon: Palette },
+                  { id: 'art', label: 'Art Studio', icon: Palette },
                   { id: 'presentation', label: 'Presentation', icon: Presentation },
                   { id: 'worksheet', label: 'Worksheet', icon: Layout },
                   { id: 'report', label: 'Report', icon: FileText },
@@ -225,99 +228,193 @@ export default function CreativeWorkspace() {
             </div>
           </div>
 
-          <ScrollArea className="flex-1">
-            <main className="max-w-[1800px] mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_320px] gap-6">
-              
-              <div className="space-y-6">
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-shadow">
-                  <CardHeader className="bg-rose-500 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <Lightbulb className="h-4 w-4" /> Creator Spark
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5 space-y-4">
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed">
-                      "Use the Connector Tool to link two ideas. Today, try mapping the relationship between plants and sunlight!"
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {activeMode === 'presentation' && (
-                  <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden">
-                    <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center justify-between space-y-0">
-                      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Slides</h3>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md bg-indigo-50 text-indigo-600" onClick={() => setSlides([...slides, { id: Date.now().toString() }])}>
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </CardHeader>
-                    <CardContent className="p-4">
-                      <div className="space-y-4">
-                        {slides.map((slide, idx) => (
-                          <div key={slide.id} className={cn("aspect-video rounded-xl border-4 cursor-pointer", currentSlideIndex === idx ? "border-indigo-500" : "border-slate-100")} onClick={() => setCurrentSlideIndex(idx)}>
-                            <div className="h-full w-full bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-300">Slide {idx + 1}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full relative group">
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0, scale: zoom / 100 }}
-                    className="w-full aspect-[4/3] relative bg-white rounded-3xl shadow-2xl border-[12px] border-white overflow-hidden ring-1 ring-slate-200"
-                  >
-                    {showGrid && (
-                      <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-                    )}
-                    
-                    <CanvasBoard 
-                      ref={canvasRef}
-                      tool={tool}
-                      color={color}
-                      size={size}
-                      onSaveHistory={() => {}}
-                    />
-                  </motion.div>
-                  <div className="mt-6 flex items-center gap-4 text-slate-400 font-medium italic text-sm">
-                    <MousePointer2 className="h-4 w-4" /> {tool === 'select' ? 'Click objects to move and resize.' : `Using ${tool} tool.`}
+          {/* Main Three-Column Workspace Area */}
+          <main className="flex-1 w-full max-w-[1800px] mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_320px] gap-6 overflow-y-auto">
+            
+            {/* Left Column: Creative Ideas & Navigation */}
+            <aside className="space-y-6">
+              <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-shadow">
+                <CardHeader className="bg-rose-500 text-white p-5">
+                  <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                    <Lightbulb className="h-4 w-4" /> Creator Spark
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-5 space-y-4">
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed">
+                    "Use the Connector Tool to link two ideas. Today, try mapping the relationship between plants and sunlight!"
                   </div>
+                  <Button variant="outline" className="w-full justify-start rounded-xl font-bold h-10 gap-2 text-xs border-rose-100 text-rose-600 hover:bg-rose-50">
+                    <Sparkles className="h-3 w-3" /> New Inspiration
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <AnimatePresence mode="wait">
+                {activeMode === 'presentation' && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                  >
+                    <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden">
+                      <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center justify-between space-y-0">
+                        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Slide Navigator</h3>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md bg-indigo-50 text-indigo-600" onClick={() => setSlides([...slides, { id: Date.now().toString() }])}>
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </CardHeader>
+                      <CardContent className="p-4 max-h-[500px] overflow-y-auto">
+                        <div className="space-y-4">
+                          {slides.map((slide, idx) => (
+                            <div 
+                              key={slide.id} 
+                              className={cn(
+                                "aspect-video rounded-xl border-4 cursor-pointer relative group overflow-hidden transition-all", 
+                                currentSlideIndex === idx ? "border-indigo-500 ring-4 ring-indigo-50" : "border-slate-100 hover:border-slate-200"
+                              )} 
+                              onClick={() => setCurrentSlideIndex(idx)}
+                            >
+                              <div className="h-full w-full bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                                Slide {idx + 1}
+                              </div>
+                              <button 
+                                className="absolute top-1 right-1 h-5 w-5 bg-red-500 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSlides(slides.filter(s => s.id !== slide.id));
+                                }}
+                              >
+                                <Trash className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </aside>
+
+            {/* Center Column: Dominant Canvas Workspace */}
+            <section className="flex flex-col items-center">
+              <div className="w-full relative group">
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0, scale: zoom / 100 }}
+                  className="w-full aspect-[4/3] relative bg-white rounded-[3rem] shadow-2xl border-[12px] border-white overflow-hidden ring-1 ring-slate-200"
+                >
+                  {showGrid && (
+                    <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+                  )}
+                  
+                  <CanvasBoard 
+                    ref={canvasRef}
+                    tool={tool}
+                    color={color}
+                    size={size}
+                    onSaveHistory={() => {}}
+                  />
+                </motion.div>
+                
+                {/* Visual Feedback Hint */}
+                <div className="mt-6 flex items-center justify-center gap-4 text-slate-400 font-bold italic text-sm bg-white/50 py-3 rounded-2xl border border-dashed border-slate-200 backdrop-blur-sm">
+                  <MousePointer2 className="h-4 w-4" /> {tool === 'select' ? 'Click objects to move and resize.' : `Ready to create using the ${tool} tool.`}
                 </div>
               </div>
+            </section>
 
-              <div className="space-y-6">
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
-                  <CardHeader className="bg-indigo-600 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <Sparkles className="h-4 w-4" /> AI Art Mentor
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5">
-                    <ArtChallenge onApplyPalette={(colors) => setColor(colors[0])} />
-                  </CardContent>
-                </Card>
+            {/* Right Column: Stacked Resource Panel */}
+            <aside className="space-y-6 pb-10">
+              <Accordion type="multiple" defaultValue={['ai-mentor', 'blueprints', 'stickers']} className="space-y-4">
+                
+                {/* AI Art Mentor Card */}
+                <AccordionItem value="ai-mentor" className="border-none">
+                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
+                    <AccordionTrigger className="hover:no-underline p-0">
+                      <div className="w-full flex items-center gap-3 p-5">
+                        <div className="h-8 w-8 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                          <Sparkles className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-black uppercase tracking-widest text-indigo-950">AI Art Mentor</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-0">
+                      <div className="p-5 pt-0">
+                        <ArtChallenge onApplyPalette={(colors) => setColor(colors[0])} />
+                      </div>
+                    </AccordionContent>
+                  </Card>
+                </AccordionItem>
 
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
-                  <CardHeader className="bg-emerald-600 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <LayoutTemplate className="h-4 w-4" /> Blueprints
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5">
-                    <div className="space-y-3">
-                      {['Solar System', 'Cell Biology', 'Water Cycle'].map(t => (
-                        <Button key={t} variant="outline" className="w-full justify-start rounded-xl font-bold h-12 gap-2"><ImageIcon className="h-4 w-4" /> {t}</Button>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                {/* Blueprints / Learning Templates */}
+                <AccordionItem value="blueprints" className="border-none">
+                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
+                    <AccordionTrigger className="hover:no-underline p-0">
+                      <div className="w-full flex items-center gap-3 p-5">
+                        <div className="h-8 w-8 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                          <LayoutTemplate className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-black uppercase tracking-widest text-emerald-950">Blueprints</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-0">
+                      <div className="p-5 pt-0 space-y-3">
+                        {['Solar System', 'Human Cell', 'Water Cycle', 'Rainforest'].map(t => (
+                          <Button key={t} variant="outline" className="w-full justify-start rounded-xl font-bold h-12 gap-3 border-emerald-50 hover:bg-emerald-50 transition-all">
+                            <ImageIcon className="h-4 w-4 text-emerald-400" /> {t}
+                          </Button>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </Card>
+                </AccordionItem>
 
-            </main>
-          </ScrollArea>
+                {/* Stickers Gallery */}
+                <AccordionItem value="stickers" className="border-none">
+                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
+                    <AccordionTrigger className="hover:no-underline p-0">
+                      <div className="w-full flex items-center gap-3 p-5">
+                        <div className="h-8 w-8 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 group-hover:scale-110 transition-transform">
+                          <StampIcon className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-black uppercase tracking-widest text-orange-950">Sticker Lab</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-0">
+                      <div className="p-5 pt-0">
+                        <StickerPanel onSelectSticker={(s) => console.log("Selected sticker:", s)} />
+                      </div>
+                    </AccordionContent>
+                  </Card>
+                </AccordionItem>
+
+                {/* Uploaded Resources */}
+                <AccordionItem value="resources" className="border-none">
+                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
+                    <AccordionTrigger className="hover:no-underline p-0">
+                      <div className="w-full flex items-center gap-3 p-5">
+                        <div className="h-8 w-8 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                          <Library className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-black uppercase tracking-widest text-blue-950">Asset Library</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-0">
+                      <div className="p-10 flex flex-col items-center justify-center text-center space-y-4 border-2 border-dashed border-slate-100 rounded-[1.5rem] m-5">
+                        <div className="h-12 w-12 bg-slate-50 rounded-full flex items-center justify-center">
+                          <Plus className="h-6 w-6 text-slate-300" />
+                        </div>
+                        <p className="text-xs font-bold text-slate-400">Drag & drop images here or click to upload</p>
+                      </div>
+                    </AccordionContent>
+                  </Card>
+                </AccordionItem>
+
+              </Accordion>
+            </aside>
+
+          </main>
         </SidebarInset>
       </div>
     </SidebarProvider>
