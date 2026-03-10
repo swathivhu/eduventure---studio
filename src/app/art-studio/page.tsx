@@ -46,7 +46,10 @@ import {
   MousePointer2,
   ArrowRight,
   Diamond,
-  Spline
+  Spline,
+  Shapes,
+  Layers,
+  ChevronRight
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { CanvasBoard, type CanvasHandle } from "@/components/art/canvas-board"
@@ -61,19 +64,31 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Slider } from "@/components/ui/slider"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { 
+  Tooltip, 
+  TooltipContent, 
+  TooltipProvider, 
+  TooltipTrigger 
+} from "@/components/ui/tooltip"
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
-const CREATIVE_TOOLS = [
-  { id: 'select', icon: MousePointer2, label: 'Select' },
+const SHAPE_TOOLS = [
   { id: 'rect', icon: Square, label: 'Rectangle' },
   { id: 'circle', icon: Circle, label: 'Circle' },
   { id: 'triangle', icon: Triangle, label: 'Triangle' },
   { id: 'diamond', icon: Diamond, label: 'Diamond' },
   { id: 'star', icon: Star, label: 'Star' },
+]
+
+const CONNECTOR_TOOLS = [
   { id: 'line', icon: Minus, label: 'Line' },
   { id: 'arrow', icon: ArrowRight, label: 'Arrow' },
-  { id: 'text', icon: Type, label: 'Text' },
 ]
 
 export default function CreativeWorkspace() {
@@ -124,296 +139,286 @@ export default function CreativeWorkspace() {
       .finally(() => setIsSaving(false))
   }
 
+  const ToolButton = ({ id, icon: Icon, label, group = false }: { id: string, icon: any, label: string, group?: boolean }) => (
+    <TooltipProvider delayDuration={0}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant={tool === id ? "secondary" : "ghost"}
+            size="icon"
+            className={cn(
+              "h-10 w-10 rounded-xl transition-all",
+              tool === id ? "bg-indigo-100 text-indigo-600 shadow-sm" : "text-slate-500",
+              group && "w-full justify-start px-3 gap-3"
+            )}
+            onClick={() => setTool(id)}
+          >
+            <Icon className="h-5 w-5" />
+            {group && <span className="font-bold text-xs">{label}</span>}
+          </Button>
+        </TooltipTrigger>
+        {!group && <TooltipContent side="bottom" className="bg-slate-900 text-white border-none font-black text-[10px] uppercase rounded-lg">
+          {label}
+        </TooltipContent>}
+      </Tooltip>
+    </TooltipProvider>
+  )
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-slate-50">
         <AppSidebar />
         <SidebarInset className="flex flex-col min-h-screen">
           
-          {/* Main Top Header */}
-          <header className="h-16 bg-white border-b shadow-sm z-50 flex items-center justify-between px-6 sticky top-0 shrink-0">
-            <div className="flex items-center gap-4">
+          {/* Main Top Header - Compact */}
+          <header className="h-14 bg-white border-b shadow-sm z-50 flex items-center justify-between px-4 sticky top-0 shrink-0">
+            <div className="flex items-center gap-3">
               <SidebarTrigger />
-              <div className="h-8 w-px bg-slate-200 mx-2" />
-              <h1 className="font-black text-indigo-600 tracking-tight flex items-center gap-2">
-                <Palette className="h-5 w-5" /> Creative Workspace
+              <div className="h-6 w-px bg-slate-200 mx-1" />
+              <h1 className="font-black text-indigo-600 tracking-tight flex items-center gap-2 text-sm">
+                <Palette className="h-4 w-4" /> Art Studio
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mr-4">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => canvasRef.current?.undo()}><Undo2 className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => canvasRef.current?.redo()}><Redo2 className="h-4 w-4" /></Button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg mr-2">
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={() => canvasRef.current?.undo()}><Undo2 className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={() => canvasRef.current?.redo()}><Redo2 className="h-4 w-4" /></Button>
               </div>
-              <Button variant="outline" size="sm" className="rounded-xl font-bold gap-2 px-4 h-9" onClick={() => canvasRef.current?.download()}>
-                <Download className="h-4 w-4" /> Export
+              <Button variant="outline" size="sm" className="rounded-lg font-bold gap-2 px-3 h-8 text-xs" onClick={() => canvasRef.current?.download()}>
+                <Download className="h-3.5 w-3.5" /> Export
               </Button>
-              <Button size="sm" className="rounded-xl font-black bg-indigo-600 hover:bg-indigo-700 shadow-sm px-6 h-9" onClick={handleSaveProject} disabled={isSaving}>
-                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Work
+              <Button size="sm" className="rounded-lg font-black bg-indigo-600 hover:bg-indigo-700 shadow-sm px-4 h-8 text-xs" onClick={handleSaveProject} disabled={isSaving}>
+                {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Work
               </Button>
             </div>
           </header>
 
-          {/* Sub-Header / Horizontal Creative Toolbar */}
-          <div className="bg-white border-b shadow-sm sticky top-16 z-40 px-6 py-2 shrink-0">
-            <div className="max-w-[1800px] mx-auto flex items-center justify-between gap-8">
-              <div className="flex items-center gap-1">
-                {CREATIVE_TOOLS.map((t) => (
-                  <Button
-                    key={t.id}
-                    variant={tool === t.id ? "secondary" : "ghost"}
-                    size="icon"
-                    className={cn(
-                      "h-10 w-10 rounded-xl transition-all",
-                      tool === t.id ? "bg-indigo-50 text-indigo-600 ring-2 ring-indigo-100" : "text-slate-500"
-                    )}
-                    onClick={() => setTool(t.id)}
-                    title={t.label}
-                  >
-                    <t.icon className="h-5 w-5" />
-                  </Button>
-                ))}
-                
+          {/* Optimized Toolbar - Compact & Icon Based */}
+          <div className="bg-white border-b shadow-sm sticky top-14 z-40 px-4 py-1.5 shrink-0 flex items-center justify-center">
+            <div className="flex items-center gap-2 max-w-full overflow-x-auto no-scrollbar">
+              
+              {/* Select & Text Tools */}
+              <div className="flex items-center gap-1 pr-2 border-r">
+                <ToolButton id="select" icon={MousePointer2} label="Selection" />
+                <ToolButton id="text" icon={Type} label="Add Text" />
+              </div>
+
+              {/* Shapes Dropdown */}
+              <div className="flex items-center gap-1 px-2 border-r">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant={SHAPE_TOOLS.some(s => s.id === tool) ? "secondary" : "ghost"} size="icon" className="h-10 w-10 rounded-xl">
+                      <Shapes className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-48 p-2 rounded-2xl border-none shadow-2xl">
+                    {SHAPE_TOOLS.map(s => (
+                      <DropdownMenuItem key={s.id} onClick={() => setTool(s.id)} className="rounded-xl cursor-pointer">
+                        <ToolButton id={s.id} icon={s.icon} label={s.label} group />
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Quick Connectors */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant={CONNECTOR_TOOLS.some(s => s.id === tool) ? "secondary" : "ghost"} size="icon" className="h-10 w-10 rounded-xl">
+                      <Spline className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-48 p-2 rounded-2xl border-none shadow-2xl">
+                    {CONNECTOR_TOOLS.map(s => (
+                      <DropdownMenuItem key={s.id} onClick={() => setTool(s.id)} className="rounded-xl cursor-pointer">
+                        <ToolButton id={s.id} icon={s.icon} label={s.label} group />
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              {/* Color & Size Contextual */}
+              <div className="flex items-center gap-1 px-2 border-r">
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl group ml-2">
-                      <div className="h-6 w-6 rounded-full border-2 border-white shadow-sm transition-transform group-hover:scale-110" style={{ backgroundColor: color }} />
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl">
+                      <div className="h-6 w-6 rounded-full border-2 border-white shadow-sm" style={{ backgroundColor: color }} />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-80 p-4 rounded-3xl border-none shadow-2xl bg-white/90 backdrop-blur-xl" side="bottom" align="center" sideOffset={10}>
-                    <div className="space-y-4">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Styles & Colors</h4>
-                      <ColorPalette currentColor={color} currentSize={size} onColorChange={setColor} onSizeChange={setSize} />
+                  <PopoverContent className="w-80 p-4 rounded-3xl border-none shadow-2xl bg-white/95 backdrop-blur-xl" side="bottom">
+                    <ColorPalette currentColor={color} currentSize={size} onColorChange={setColor} onSizeChange={setSize} />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* Resource Modules - Floating */}
+              <div className="flex items-center gap-1 px-2 border-r">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-indigo-600 bg-indigo-50">
+                      <Sparkles className="h-5 w-5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[320px] p-0 rounded-[2rem] border-none shadow-2xl" side="bottom">
+                    <ArtChallenge onApplyPalette={(colors) => setColor(colors[0])} />
+                  </PopoverContent>
+                </Popover>
+
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-emerald-600 bg-emerald-50">
+                      <LayoutTemplate className="h-5 w-5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-4 rounded-3xl border-none shadow-2xl bg-white" side="bottom">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Blueprints</h4>
+                    <div className="space-y-2">
+                      {['Solar System', 'Human Cell', 'Water Cycle', 'Rainforest'].map(t => (
+                        <Button key={t} variant="outline" className="w-full justify-start rounded-xl font-bold h-10 gap-2 border-emerald-50 hover:bg-emerald-50 text-xs">
+                          <ImageIcon className="h-3.5 w-3.5 text-emerald-400" /> {t}
+                        </Button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-orange-600 bg-orange-50">
+                      <StampIcon className="h-5 w-5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-0 rounded-3xl border-none shadow-2xl" side="bottom">
+                    <StickerPanel onSelectSticker={(s) => console.log("Sticker selected", s)} />
+                  </PopoverContent>
+                </Popover>
+
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-blue-600 bg-blue-50">
+                      <Library className="h-5 w-5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-6 rounded-3xl border-none shadow-2xl" side="bottom">
+                    <div className="text-center space-y-3">
+                      <div className="h-12 w-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto">
+                        <Plus className="h-6 w-6 text-blue-300" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-400">Click to upload assets</p>
                     </div>
                   </PopoverContent>
                 </Popover>
               </div>
 
-              <div className="h-8 w-px bg-slate-200" />
-
-              <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl">
+              {/* Mode Selectors */}
+              <div className="flex items-center gap-1 px-2 border-r">
                 {[
-                  { id: 'art', label: 'Art Studio', icon: Palette },
-                  { id: 'presentation', label: 'Presentation', icon: Presentation },
-                  { id: 'worksheet', label: 'Worksheet', icon: Layout },
-                  { id: 'report', label: 'Report', icon: FileText },
-                  { id: 'image', label: 'Image Editor', icon: ImageIcon },
+                  { id: 'art', label: 'Art', icon: Palette },
+                  { id: 'presentation', label: 'Slides', icon: Presentation },
+                  { id: 'worksheet', label: 'Doc', icon: Layout },
                 ].map((mode) => (
                   <Button
                     key={mode.id}
                     variant={activeMode === mode.id ? "secondary" : "ghost"}
                     size="sm"
                     className={cn(
-                      "rounded-lg px-4 h-9 font-bold text-xs gap-2 transition-all",
-                      activeMode === mode.id ? "bg-white shadow-sm text-indigo-600" : "text-slate-500"
+                      "rounded-lg px-3 h-9 font-bold text-xs gap-2 transition-all",
+                      activeMode === mode.id ? "bg-slate-100 shadow-sm text-indigo-600" : "text-slate-500"
                     )}
                     onClick={() => setActiveMode(mode.id)}
                   >
                     <mode.icon className="h-4 w-4" />
-                    <span className="hidden xl:inline">{mode.label}</span>
+                    <span className="hidden sm:inline">{mode.label}</span>
                   </Button>
                 ))}
               </div>
 
-              <div className="h-8 w-px bg-slate-200" />
-
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" onClick={() => setZoom(Math.max(25, zoom - 10))}><ZoomOut className="h-4 w-4" /></Button>
-                <span className="text-[10px] font-black w-10 text-center text-slate-400">{zoom}%</span>
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" onClick={() => setZoom(Math.min(200, zoom + 10))}><ZoomIn className="h-4 w-4" /></Button>
-                <div className="w-px h-4 bg-slate-200 mx-1" />
-                <Button variant={showGrid ? "secondary" : "ghost"} size="icon" className="h-9 w-9 rounded-xl" onClick={() => setShowGrid(!showGrid)}><Grid className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-red-400" onClick={() => canvasRef.current?.clear()}><Trash2 className="h-4 w-4" /></Button>
+              {/* View Controls */}
+              <div className="flex items-center gap-1 pl-2">
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setZoom(Math.max(25, zoom - 10))}><ZoomOut className="h-4 w-4" /></Button>
+                <span className="text-[10px] font-black w-8 text-center text-slate-400">{zoom}%</span>
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setZoom(Math.min(200, zoom + 10))}><ZoomIn className="h-4 w-4" /></Button>
+                <Button variant={showGrid ? "secondary" : "ghost"} size="icon" className="h-9 w-9 rounded-lg ml-1" onClick={() => setShowGrid(!showGrid)}><Grid className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-red-400 hover:bg-red-50" onClick={() => canvasRef.current?.clear()}><Trash2 className="h-4 w-4" /></Button>
               </div>
             </div>
           </div>
 
-          {/* Main Three-Column Workspace Area */}
-          <main className="flex-1 w-full max-w-[1800px] mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_320px] gap-6 overflow-y-auto">
+          {/* Maximized Canvas Workspace */}
+          <main className="flex-1 w-full bg-slate-50 p-4 md:p-8 flex flex-col items-center overflow-y-auto">
             
-            {/* Left Column: Creative Ideas & Navigation */}
-            <aside className="space-y-6">
-              <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-shadow">
-                <CardHeader className="bg-rose-500 text-white p-5">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4" /> Creator Spark
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-5 space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed">
-                    "Use the Connector Tool to link two ideas. Today, try mapping the relationship between plants and sunlight!"
-                  </div>
-                  <Button variant="outline" className="w-full justify-start rounded-xl font-bold h-10 gap-2 text-xs border-rose-100 text-rose-600 hover:bg-rose-50">
-                    <Sparkles className="h-3 w-3" /> New Inspiration
-                  </Button>
-                </CardContent>
-              </Card>
+            {/* Top Insight Prompt (if needed) */}
+            <AnimatePresence>
+              {activeMode === 'art' && (
+                <motion.div 
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 flex items-center gap-3 bg-white/80 backdrop-blur-md px-6 py-2 rounded-full border shadow-sm border-indigo-50"
+                >
+                  <Lightbulb className="h-4 w-4 text-indigo-500" />
+                  <p className="text-xs font-bold text-slate-600">Tip: Use the <span className="text-indigo-600">Connector Tool</span> to map relationships between shapes!</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-              <AnimatePresence mode="wait">
+            <div className="w-full max-w-[1400px] flex flex-col items-center">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: zoom / 100 }}
+                className="w-full aspect-[4/3] relative bg-white rounded-[2rem] shadow-2xl border-[1px] border-slate-200 overflow-hidden"
+              >
+                {showGrid && (
+                  <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+                )}
+                
+                <CanvasBoard 
+                  ref={canvasRef}
+                  tool={tool}
+                  color={color}
+                  size={size}
+                  onSaveHistory={() => {}}
+                />
+              </motion.div>
+              
+              {/* Floating Slide Navigation - Only in Presentation Mode */}
+              <AnimatePresence>
                 {activeMode === 'presentation' && (
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
+                  <motion.div 
+                    initial={{ opacity: 0, x: -50 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={{ opacity: 0, x: -50 }}
+                    className="fixed left-20 top-40 z-30"
                   >
-                    <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden">
-                      <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center justify-between space-y-0">
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Slide Navigator</h3>
-                        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md bg-indigo-50 text-indigo-600" onClick={() => setSlides([...slides, { id: Date.now().toString() }])}>
-                          <Plus className="h-4 w-4" />
+                    <Card className="rounded-[2rem] border-none shadow-xl bg-white/90 backdrop-blur-md p-2 flex flex-col gap-2 border border-slate-100">
+                      <div className="p-2 flex flex-col gap-2 max-h-[400px] overflow-y-auto">
+                        {slides.map((slide, idx) => (
+                          <div 
+                            key={slide.id} 
+                            className={cn(
+                              "h-12 w-20 rounded-xl border-2 cursor-pointer flex items-center justify-center transition-all",
+                              currentSlideIndex === idx ? "border-indigo-500 bg-indigo-50" : "border-slate-100 hover:border-slate-200"
+                            )}
+                            onClick={() => setCurrentSlideIndex(idx)}
+                          >
+                            <span className="text-[10px] font-black text-slate-400">{idx + 1}</span>
+                          </div>
+                        ))}
+                        <Button variant="ghost" size="icon" className="h-12 w-20 rounded-xl border-2 border-dashed border-slate-200" onClick={() => setSlides([...slides, { id: Date.now().toString() }])}>
+                          <Plus className="h-4 w-4 text-slate-400" />
                         </Button>
-                      </CardHeader>
-                      <CardContent className="p-4 max-h-[500px] overflow-y-auto">
-                        <div className="space-y-4">
-                          {slides.map((slide, idx) => (
-                            <div 
-                              key={slide.id} 
-                              className={cn(
-                                "aspect-video rounded-xl border-4 cursor-pointer relative group overflow-hidden transition-all", 
-                                currentSlideIndex === idx ? "border-indigo-500 ring-4 ring-indigo-50" : "border-slate-100 hover:border-slate-200"
-                              )} 
-                              onClick={() => setCurrentSlideIndex(idx)}
-                            >
-                              <div className="h-full w-full bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                                Slide {idx + 1}
-                              </div>
-                              <button 
-                                className="absolute top-1 right-1 h-5 w-5 bg-red-500 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSlides(slides.filter(s => s.id !== slide.id));
-                                }}
-                              >
-                                <Trash className="h-3 w-3" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
+                      </div>
                     </Card>
                   </motion.div>
                 )}
               </AnimatePresence>
-            </aside>
 
-            {/* Center Column: Dominant Canvas Workspace */}
-            <section className="flex flex-col items-center">
-              <div className="w-full relative group">
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0, scale: zoom / 100 }}
-                  className="w-full aspect-[4/3] relative bg-white rounded-[3rem] shadow-2xl border-[12px] border-white overflow-hidden ring-1 ring-slate-200"
-                >
-                  {showGrid && (
-                    <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-                  )}
-                  
-                  <CanvasBoard 
-                    ref={canvasRef}
-                    tool={tool}
-                    color={color}
-                    size={size}
-                    onSaveHistory={() => {}}
-                  />
-                </motion.div>
-                
-                {/* Visual Feedback Hint */}
-                <div className="mt-6 flex items-center justify-center gap-4 text-slate-400 font-bold italic text-sm bg-white/50 py-3 rounded-2xl border border-dashed border-slate-200 backdrop-blur-sm">
-                  <MousePointer2 className="h-4 w-4" /> {tool === 'select' ? 'Click objects to move and resize.' : `Ready to create using the ${tool} tool.`}
-                </div>
+              {/* Minimal Status Hint */}
+              <div className="mt-8 flex items-center justify-center gap-4 text-slate-400 font-bold italic text-xs">
+                <MousePointer2 className="h-3.5 w-3.5" /> 
+                {tool === 'select' ? 'Select objects to transform.' : `Creating with the ${tool} tool.`}
               </div>
-            </section>
-
-            {/* Right Column: Stacked Resource Panel */}
-            <aside className="space-y-6 pb-10">
-              <Accordion type="multiple" defaultValue={['ai-mentor', 'blueprints', 'stickers']} className="space-y-4">
-                
-                {/* AI Art Mentor Card */}
-                <AccordionItem value="ai-mentor" className="border-none">
-                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
-                    <AccordionTrigger className="hover:no-underline p-0">
-                      <div className="w-full flex items-center gap-3 p-5">
-                        <div className="h-8 w-8 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
-                          <Sparkles className="h-4 w-4" />
-                        </div>
-                        <span className="text-sm font-black uppercase tracking-widest text-indigo-950">AI Art Mentor</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-0">
-                      <div className="p-5 pt-0">
-                        <ArtChallenge onApplyPalette={(colors) => setColor(colors[0])} />
-                      </div>
-                    </AccordionContent>
-                  </Card>
-                </AccordionItem>
-
-                {/* Blueprints / Learning Templates */}
-                <AccordionItem value="blueprints" className="border-none">
-                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
-                    <AccordionTrigger className="hover:no-underline p-0">
-                      <div className="w-full flex items-center gap-3 p-5">
-                        <div className="h-8 w-8 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                          <LayoutTemplate className="h-4 w-4" />
-                        </div>
-                        <span className="text-sm font-black uppercase tracking-widest text-emerald-950">Blueprints</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-0">
-                      <div className="p-5 pt-0 space-y-3">
-                        {['Solar System', 'Human Cell', 'Water Cycle', 'Rainforest'].map(t => (
-                          <Button key={t} variant="outline" className="w-full justify-start rounded-xl font-bold h-12 gap-3 border-emerald-50 hover:bg-emerald-50 transition-all">
-                            <ImageIcon className="h-4 w-4 text-emerald-400" /> {t}
-                          </Button>
-                        ))}
-                      </div>
-                    </AccordionContent>
-                  </Card>
-                </AccordionItem>
-
-                {/* Stickers Gallery */}
-                <AccordionItem value="stickers" className="border-none">
-                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
-                    <AccordionTrigger className="hover:no-underline p-0">
-                      <div className="w-full flex items-center gap-3 p-5">
-                        <div className="h-8 w-8 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 group-hover:scale-110 transition-transform">
-                          <StampIcon className="h-4 w-4" />
-                        </div>
-                        <span className="text-sm font-black uppercase tracking-widest text-orange-950">Sticker Lab</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-0">
-                      <div className="p-5 pt-0">
-                        <StickerPanel onSelectSticker={(s) => console.log("Selected sticker:", s)} />
-                      </div>
-                    </AccordionContent>
-                  </Card>
-                </AccordionItem>
-
-                {/* Uploaded Resources */}
-                <AccordionItem value="resources" className="border-none">
-                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden group">
-                    <AccordionTrigger className="hover:no-underline p-0">
-                      <div className="w-full flex items-center gap-3 p-5">
-                        <div className="h-8 w-8 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                          <Library className="h-4 w-4" />
-                        </div>
-                        <span className="text-sm font-black uppercase tracking-widest text-blue-950">Asset Library</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-0">
-                      <div className="p-10 flex flex-col items-center justify-center text-center space-y-4 border-2 border-dashed border-slate-100 rounded-[1.5rem] m-5">
-                        <div className="h-12 w-12 bg-slate-50 rounded-full flex items-center justify-center">
-                          <Plus className="h-6 w-6 text-slate-300" />
-                        </div>
-                        <p className="text-xs font-bold text-slate-400">Drag & drop images here or click to upload</p>
-                      </div>
-                    </AccordionContent>
-                  </Card>
-                </AccordionItem>
-
-              </Accordion>
-            </aside>
-
+            </div>
           </main>
         </SidebarInset>
       </div>
