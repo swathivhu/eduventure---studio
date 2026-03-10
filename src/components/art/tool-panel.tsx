@@ -47,64 +47,57 @@ const TOOLS = [
 
 export function ToolPanel({ activeTool, onToolChange, onClear }: ToolPanelProps) {
   return (
-    <div className="flex flex-col items-center gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-white h-fit sticky top-24 w-full">
+    <div className="flex flex-col items-center gap-2 p-3 bg-white border-r h-full w-[70px] z-20">
       <TooltipProvider delayDuration={0}>
         <div className="flex flex-col gap-2 w-full items-center">
           {TOOLS.map((t) => (
             <Tooltip key={t.id}>
               <TooltipTrigger asChild>
                 <motion.div 
-                  whileHover={{ scale: 1.1 }} 
-                  whileTap={{ scale: 0.9 }}
-                  className="w-full flex justify-center"
+                  whileHover={{ scale: 1.05 }} 
+                  whileTap={{ scale: 0.95 }}
                 >
                   <Button 
                     variant={activeTool === t.id ? 'default' : 'ghost'} 
                     size="icon" 
                     className={cn(
-                      "h-12 w-12 rounded-2xl transition-all relative overflow-hidden",
+                      "h-11 w-11 rounded-xl transition-all",
                       activeTool === t.id 
-                        ? "bg-indigo-600 shadow-[0_8px_20px_rgba(79,70,229,0.3)] text-white scale-110" 
-                        : "hover:bg-indigo-50 text-indigo-900/60"
+                        ? "bg-indigo-600 shadow-md text-white" 
+                        : "hover:bg-slate-100 text-slate-600"
                     )}
                     onClick={() => onToolChange(t.id)}
                   >
                     <t.icon className="h-5 w-5" />
-                    {activeTool === t.id && (
-                      <motion.div 
-                        layoutId="active-glow"
-                        className="absolute inset-0 bg-white/10"
-                      />
-                    )}
                   </Button>
                 </motion.div>
               </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10} className="bg-indigo-950 text-white border-none font-bold rounded-xl px-4 py-2">
+              <TooltipContent side="right" sideOffset={10} className="bg-slate-900 text-white border-none font-bold rounded-lg px-3 py-1.5 text-xs">
                 <p>{t.label}</p>
               </TooltipContent>
             </Tooltip>
           ))}
         </div>
         
-        <div className="h-px bg-indigo-50 w-8 my-2" />
-        
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-12 w-12 rounded-2xl hover:bg-red-50 text-red-500/60 hover:text-red-600 transition-colors"
-                onClick={onClear}
-              >
-                <Trash2 className="h-5 w-5" />
-              </Button>
-            </motion.div>
-          </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={10} className="bg-red-600 text-white border-none font-bold rounded-xl px-4 py-2">
-            <p>Clear Canvas</p>
-          </TooltipContent>
-        </Tooltip>
+        <div className="mt-auto pt-4 border-t w-8 flex flex-col items-center">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-11 w-11 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-600"
+                  onClick={onClear}
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </motion.div>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10} className="bg-red-600 text-white border-none font-bold rounded-lg px-3 py-1.5 text-xs">
+              <p>Clear Canvas</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </TooltipProvider>
     </div>
   )
