@@ -1,11 +1,9 @@
-
 "use client"
 
 import React, { useState, useRef } from "react"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { 
   Download, 
@@ -23,33 +21,21 @@ import {
   Trash2,
   LayoutTemplate,
   Stamp as StampIcon,
-  Sun,
-  Contrast,
-  FileText,
-  Layout,
-  Presentation,
+  Type,
+  MousePointer2,
   Plus,
-  Trash,
-  ChevronUp,
-  ChevronDown,
-  Pencil,
-  Brush,
-  Eraser,
+  Shapes,
+  Spline,
+  Presentation,
+  Layout,
+  Lightbulb,
   Square,
   Circle,
-  Star,
   Triangle,
-  Type,
-  Paintbrush,
-  Minus,
-  Lightbulb,
-  MousePointer2,
-  ArrowRight,
   Diamond,
-  Spline,
-  Shapes,
-  Layers,
-  ChevronRight
+  Star,
+  Minus,
+  ArrowRight
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { CanvasBoard, type CanvasHandle } from "@/components/art/canvas-board"
@@ -61,8 +47,6 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 import { motion, AnimatePresence } from "framer-motion"
-import { Slider } from "@/components/ui/slider"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { 
   Tooltip, 
@@ -77,6 +61,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { MascotCharacter } from "@/components/mascot/mascot-character"
 
 const SHAPE_TOOLS = [
   { id: 'rect', icon: Square, label: 'Rectangle' },
@@ -168,7 +153,7 @@ export default function CreativeWorkspace() {
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-slate-50">
         <AppSidebar />
-        <SidebarInset className="flex flex-col min-h-screen">
+        <SidebarInset className="flex flex-col min-h-screen relative overflow-hidden">
           
           {/* Main Top Header - Compact */}
           <header className="h-14 bg-white border-b shadow-sm z-50 flex items-center justify-between px-4 sticky top-0 shrink-0">
@@ -198,13 +183,11 @@ export default function CreativeWorkspace() {
           <div className="bg-white border-b shadow-sm sticky top-14 z-40 px-4 py-1.5 shrink-0 flex items-center justify-center">
             <div className="flex items-center gap-2 max-w-full overflow-x-auto no-scrollbar">
               
-              {/* Select & Text Tools */}
               <div className="flex items-center gap-1 pr-2 border-r">
                 <ToolButton id="select" icon={MousePointer2} label="Selection" />
                 <ToolButton id="text" icon={Type} label="Add Text" />
               </div>
 
-              {/* Shapes Dropdown */}
               <div className="flex items-center gap-1 px-2 border-r">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -221,7 +204,6 @@ export default function CreativeWorkspace() {
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                {/* Quick Connectors */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant={CONNECTOR_TOOLS.some(s => s.id === tool) ? "secondary" : "ghost"} size="icon" className="h-10 w-10 rounded-xl">
@@ -238,7 +220,6 @@ export default function CreativeWorkspace() {
                 </DropdownMenu>
               </div>
 
-              {/* Color & Size Contextual */}
               <div className="flex items-center gap-1 px-2 border-r">
                 <Popover>
                   <PopoverTrigger asChild>
@@ -252,7 +233,6 @@ export default function CreativeWorkspace() {
                 </Popover>
               </div>
 
-              {/* Resource Modules - Floating */}
               <div className="flex items-center gap-1 px-2 border-r">
                 <Popover>
                   <PopoverTrigger asChild>
@@ -311,7 +291,6 @@ export default function CreativeWorkspace() {
                 </Popover>
               </div>
 
-              {/* Mode Selectors */}
               <div className="flex items-center gap-1 px-2 border-r">
                 {[
                   { id: 'art', label: 'Art', icon: Palette },
@@ -334,7 +313,6 @@ export default function CreativeWorkspace() {
                 ))}
               </div>
 
-              {/* View Controls */}
               <div className="flex items-center gap-1 pl-2">
                 <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setZoom(Math.max(25, zoom - 10))}><ZoomOut className="h-4 w-4" /></Button>
                 <span className="text-[10px] font-black w-8 text-center text-slate-400">{zoom}%</span>
@@ -345,23 +323,7 @@ export default function CreativeWorkspace() {
             </div>
           </div>
 
-          {/* Maximized Canvas Workspace */}
           <main className="flex-1 w-full bg-slate-50 p-4 md:p-8 flex flex-col items-center overflow-y-auto">
-            
-            {/* Top Insight Prompt (if needed) */}
-            <AnimatePresence>
-              {activeMode === 'art' && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-6 flex items-center gap-3 bg-white/80 backdrop-blur-md px-6 py-2 rounded-full border shadow-sm border-indigo-50"
-                >
-                  <Lightbulb className="h-4 w-4 text-indigo-500" />
-                  <p className="text-xs font-bold text-slate-600">Tip: Use the <span className="text-indigo-600">Connector Tool</span> to map relationships between shapes!</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             <div className="w-full max-w-[1400px] flex flex-col items-center">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.98 }}
@@ -381,7 +343,6 @@ export default function CreativeWorkspace() {
                 />
               </motion.div>
               
-              {/* Floating Slide Navigation - Only in Presentation Mode */}
               <AnimatePresence>
                 {activeMode === 'presentation' && (
                   <motion.div 
@@ -413,13 +374,21 @@ export default function CreativeWorkspace() {
                 )}
               </AnimatePresence>
 
-              {/* Minimal Status Hint */}
               <div className="mt-8 flex items-center justify-center gap-4 text-slate-400 font-bold italic text-xs">
                 <MousePointer2 className="h-3.5 w-3.5" /> 
                 {tool === 'select' ? 'Select objects to transform.' : `Creating with the ${tool} tool.`}
               </div>
             </div>
           </main>
+
+          {/* Sparky - The Creative Assistant */}
+          <div className="fixed bottom-8 right-8 z-[100]">
+            <MascotCharacter 
+              state="thinking"
+              message="Want a creative spark? Click the magic wand tool for a new drawing quest!"
+              size="lg"
+            />
+          </div>
         </SidebarInset>
       </div>
     </SidebarProvider>

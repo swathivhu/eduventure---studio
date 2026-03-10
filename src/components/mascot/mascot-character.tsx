@@ -35,7 +35,6 @@ export function MascotCharacter({
     xl: 96
   }
 
-  // Define animations based on state
   const getAnimation = () => {
     switch (state) {
       case 'happy':
@@ -80,13 +79,13 @@ export function MascotCharacter({
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-20 z-20"
+            className="absolute -top-24 z-20"
           >
-            <div className="bg-white px-6 py-3 rounded-[2rem] shadow-2xl border-2 border-primary/10 relative min-w-[180px] max-w-[240px]">
+            <div className="bg-white px-6 py-3 rounded-[2rem] shadow-2xl border-4 border-primary/10 relative min-w-[200px] max-w-[280px]">
               <p className="text-xs font-black text-slate-700 italic text-center leading-relaxed">
                 "{message}"
               </p>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-2 border-r-2 border-primary/10 rotate-45" />
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-4 border-r-4 border-primary/10 rotate-45" />
             </div>
           </motion.div>
         )}
@@ -100,7 +99,32 @@ export function MascotCharacter({
           sizeClasses[size]
         )}
       >
-        <Bot size={iconSizes[size]} className="text-white" />
+        <div className="relative">
+          <Bot size={iconSizes[size]} className="text-white opacity-20" />
+          
+          {/* Custom Face Overlay to make it a "Character" */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+            <div className="flex gap-2">
+              <motion.div 
+                animate={state === 'thinking' ? { scaleY: [1, 0.2, 1] } : {}}
+                transition={{ repeat: Infinity, duration: 3 }}
+                className="w-2 h-2 bg-white rounded-full" 
+              />
+              <motion.div 
+                animate={state === 'thinking' ? { scaleY: [1, 0.2, 1] } : {}}
+                transition={{ repeat: Infinity, duration: 3, delay: 0.1 }}
+                className="w-2 h-2 bg-white rounded-full" 
+              />
+            </div>
+            <motion.div 
+              animate={state === 'happy' || state === 'celebrate' ? { scale: [1, 1.2, 1] } : {}}
+              className={cn(
+                "w-4 h-1 bg-white rounded-full",
+                (state === 'happy' || state === 'celebrate') ? "h-2 rounded-b-full" : ""
+              )} 
+            />
+          </div>
+        </div>
         
         {state === 'celebrate' && (
           <motion.div

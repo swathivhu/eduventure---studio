@@ -71,7 +71,6 @@ export default function VideoPlayerPage() {
     setIsCompleted(true)
     setVideoProgress(100)
     
-    // Update streak and activity
     if (user && db && profile) {
       recordActivity(db, user.uid, profile);
     }
@@ -144,7 +143,12 @@ export default function VideoPlayerPage() {
                 </div>
 
                 <div className="w-full lg:w-auto space-y-4">
-                  <Card className="p-6 rounded-[2rem] border-none shadow-xl bg-white space-y-6 min-w-[300px]">
+                  <Card className="p-6 rounded-[2rem] border-none shadow-xl bg-white space-y-6 min-w-[300px] flex flex-col items-center">
+                    <MascotCharacter 
+                      state={isPlaying ? 'happy' : 'idle'}
+                      message={isPlaying ? "You're absorbing knowledge like a sponge!" : "Ready to start this mission?"}
+                      size="md"
+                    />
                     <Button onClick={handleComplete} disabled={isCompleted} className={`w-full h-14 rounded-2xl font-black text-lg gap-3 shadow-xl transition-all active:scale-95 ${isCompleted ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-primary hover:bg-primary/90'}`}>
                       {isCompleted ? <CheckCircle2 className="h-6 w-6" /> : <Zap className="h-6 w-6" />}
                       {isCompleted ? 'LESSON COMPLETED' : 'MARK COMPLETED'}
