@@ -23,13 +23,11 @@ import {
   Trash2,
   LayoutTemplate,
   Stamp as StampIcon,
-  ChevronRight,
   Sun,
   Contrast,
   FileText,
   Layout,
   Presentation,
-  CheckCircle2,
   Plus,
   Trash,
   ChevronUp,
@@ -45,7 +43,10 @@ import {
   Paintbrush,
   Minus,
   Lightbulb,
-  MousePointer2
+  MousePointer2,
+  ArrowRight,
+  Diamond,
+  Spline
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { CanvasBoard, type CanvasHandle } from "@/components/art/canvas-board"
@@ -56,29 +57,21 @@ import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import { Slider } from "@/components/ui/slider"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
-const templates = [
-  { id: 'solar', title: 'Solar System', color: 'bg-indigo-500', img: 'https://picsum.photos/seed/art-solar/800/600' },
-  { id: 'body', title: 'Human Body', color: 'bg-red-500', img: 'https://picsum.photos/seed/art-body/800/600' },
-  { id: 'water', title: 'Water Cycle', color: 'bg-blue-500', img: 'https://picsum.photos/seed/art-water/800/600' },
-  { id: 'jungle', title: 'Rainforest', color: 'bg-green-500', img: 'https://picsum.photos/seed/art-jungle/800/600' }
-]
-
 const CREATIVE_TOOLS = [
-  { id: 'pencil', icon: Pencil, label: 'Pencil' },
-  { id: 'brush', icon: Brush, label: 'Brush' },
-  { id: 'eraser', icon: Eraser, label: 'Eraser' },
-  { id: 'line', icon: Minus, label: 'Line' },
+  { id: 'select', icon: MousePointer2, label: 'Select' },
   { id: 'rect', icon: Square, label: 'Rectangle' },
   { id: 'circle', icon: Circle, label: 'Circle' },
-  { id: 'star', icon: Star, label: 'Star' },
   { id: 'triangle', icon: Triangle, label: 'Triangle' },
-  { id: 'fill', icon: Paintbrush, label: 'Fill' },
+  { id: 'diamond', icon: Diamond, label: 'Diamond' },
+  { id: 'star', icon: Star, label: 'Star' },
+  { id: 'line', icon: Minus, label: 'Line' },
+  { id: 'arrow', icon: ArrowRight, label: 'Arrow' },
   { id: 'text', icon: Type, label: 'Text' },
 ]
 
@@ -87,46 +80,18 @@ export default function CreativeWorkspace() {
   const db = useFirestore()
   const { toast } = useToast()
   
-  // Workspace State
-  const [activeMode, setActiveMode] = useState('art') // art, presentation, worksheet, report, image
+  const [activeMode, setActiveMode] = useState('art')
   const [zoom, setZoom] = useState(100)
   const [showGrid, setShowGrid] = useState(true)
   
-  // Canvas State
-  const [tool, setTool] = useState<any>('brush')
+  const [tool, setTool] = useState<string>('select')
   const [color, setColor] = useState("#3b82f6")
   const [size, setSize] = useState(5)
-  const [sticker, setSticker] = useState("")
   const [isSaving, setIsSaving] = useState(false)
   const canvasRef = useRef<CanvasHandle>(null)
 
-  // Presentation State
-  const [slides, setSlides] = useState([{ id: '1', dataUrl: null }])
+  const [slides, setSlides] = useState([{ id: '1' }])
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
-
-  const handleAddSlide = () => {
-    const newSlide = { id: Math.random().toString(), dataUrl: null }
-    setSlides([...slides, newSlide])
-    setCurrentSlideIndex(slides.length)
-  }
-
-  const handleDeleteSlide = (idx: number) => {
-    if (slides.length <= 1) return
-    const newSlides = slides.filter((_, i) => i !== idx)
-    setSlides(newSlides)
-    setCurrentSlideIndex(Math.max(0, currentSlideIndex - 1))
-  }
-
-  const handleMoveSlide = (idx: number, dir: 'up' | 'down') => {
-    const newSlides = [...slides]
-    const targetIdx = dir === 'up' ? idx - 1 : idx + 1
-    if (targetIdx < 0 || targetIdx >= slides.length) return
-    const temp = newSlides[idx]
-    newSlides[idx] = newSlides[targetIdx]
-    newSlides[targetIdx] = temp
-    setSlides(newSlides)
-    setCurrentSlideIndex(targetIdx)
-  }
 
   const handleSaveProject = () => {
     if (!user || !db || isSaving) return
@@ -164,7 +129,6 @@ export default function CreativeWorkspace() {
         <AppSidebar />
         <SidebarInset className="flex flex-col">
           
-          {/* 1. Sticky Top Navigation Bar */}
           <header className="h-16 bg-white border-b shadow-sm z-50 flex items-center justify-between px-6 sticky top-0 shrink-0">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
@@ -176,8 +140,8 @@ export default function CreativeWorkspace() {
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mr-4">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><Undo2 className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><Redo2 className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => canvasRef.current?.undo()}><Undo2 className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => canvasRef.current?.redo()}><Redo2 className="h-4 w-4" /></Button>
               </div>
               <Button variant="outline" size="sm" className="rounded-xl font-bold gap-2 px-4 h-9" onClick={() => canvasRef.current?.download()}>
                 <Download className="h-4 w-4" /> Export
@@ -188,10 +152,8 @@ export default function CreativeWorkspace() {
             </div>
           </header>
 
-          {/* 2. Sticky Horizontal Mode/Tool Selector */}
           <div className="bg-white border-b shadow-sm sticky top-16 z-40 px-6 py-2 shrink-0">
             <div className="max-w-[1800px] mx-auto flex items-center justify-between gap-8">
-              {/* Tool Selector Group */}
               <div className="flex items-center gap-1">
                 {CREATIVE_TOOLS.map((t) => (
                   <Button
@@ -217,7 +179,7 @@ export default function CreativeWorkspace() {
                   </PopoverTrigger>
                   <PopoverContent className="w-80 p-4 rounded-3xl border-none shadow-2xl bg-white/90 backdrop-blur-xl" side="bottom" align="center" sideOffset={10}>
                     <div className="space-y-4">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Brush Settings</h4>
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Styles & Colors</h4>
                       <ColorPalette currentColor={color} currentSize={size} onColorChange={setColor} onSizeChange={setSize} />
                     </div>
                   </PopoverContent>
@@ -226,7 +188,6 @@ export default function CreativeWorkspace() {
 
               <div className="h-8 w-px bg-slate-200" />
 
-              {/* Mode Selector Group */}
               <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl">
                 {[
                   { id: 'art', label: 'Art', icon: Palette },
@@ -253,7 +214,6 @@ export default function CreativeWorkspace() {
 
               <div className="h-8 w-px bg-slate-200" />
 
-              {/* Zoom & Grid Group */}
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" onClick={() => setZoom(Math.max(25, zoom - 10))}><ZoomOut className="h-4 w-4" /></Button>
                 <span className="text-[10px] font-black w-10 text-center text-slate-400">{zoom}%</span>
@@ -265,91 +225,44 @@ export default function CreativeWorkspace() {
             </div>
           </div>
 
-          {/* 3. Main Workspace Grid Area (Scrollable) */}
           <ScrollArea className="flex-1">
             <main className="max-w-[1800px] mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_320px] gap-6">
               
-              {/* Left Column: Creative Ideas & Slide Nav */}
               <div className="space-y-6">
-                {/* Slide List (Presentation Only) */}
+                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-shadow">
+                  <CardHeader className="bg-rose-500 text-white p-5">
+                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                      <Lightbulb className="h-4 w-4" /> Creator Spark
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-5 space-y-4">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed">
+                      "Use the Connector Tool to link two ideas. Today, try mapping the relationship between plants and sunlight!"
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {activeMode === 'presentation' && (
-                  <Card className="rounded-[2rem] border-none shadow-lg bg-white overflow-hidden">
+                  <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden">
                     <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center justify-between space-y-0">
                       <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Slides</h3>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md bg-indigo-50 text-indigo-600" onClick={handleAddSlide}>
+                      <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md bg-indigo-50 text-indigo-600" onClick={() => setSlides([...slides, { id: Date.now().toString() }])}>
                         <Plus className="h-4 w-4" />
                       </Button>
                     </CardHeader>
                     <CardContent className="p-4">
                       <div className="space-y-4">
                         {slides.map((slide, idx) => (
-                          <div key={slide.id} className="space-y-2 group">
-                            <div 
-                              className={cn(
-                                "relative aspect-video rounded-xl border-4 overflow-hidden cursor-pointer transition-all bg-white shadow-sm flex items-center justify-center",
-                                currentSlideIndex === idx ? "border-indigo-500 ring-2 ring-indigo-50" : "border-slate-100 hover:border-slate-200"
-                              )}
-                              onClick={() => setCurrentSlideIndex(idx)}
-                            >
-                              <span className="text-[10px] font-black text-slate-300 uppercase">Slide {idx + 1}</span>
-                            </div>
-                            <div className="flex items-center justify-between px-1">
-                              <span className="text-[10px] font-black text-slate-400 uppercase">#{idx + 1}</span>
-                              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button variant="ghost" size="icon" className="h-5 w-5 text-slate-400 hover:text-indigo-600" onClick={() => handleMoveSlide(idx, 'up')} disabled={idx === 0}><ChevronUp className="h-3 w-3" /></Button>
-                                <Button variant="ghost" size="icon" className="h-5 w-5 text-slate-400 hover:text-indigo-600" onClick={() => handleMoveSlide(idx, 'down')} disabled={idx === slides.length - 1}><ChevronDown className="h-3 w-3" /></Button>
-                                <Button variant="ghost" size="icon" className="h-5 w-5 text-slate-400 hover:text-red-500" onClick={() => handleDeleteSlide(idx)}><Trash className="h-3 w-3" /></Button>
-                              </div>
-                            </div>
+                          <div key={slide.id} className={cn("aspect-video rounded-xl border-4 cursor-pointer", currentSlideIndex === idx ? "border-indigo-500" : "border-slate-100")} onClick={() => setCurrentSlideIndex(idx)}>
+                            <div className="h-full w-full bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-300">Slide {idx + 1}</div>
                           </div>
                         ))}
                       </div>
                     </CardContent>
                   </Card>
                 )}
-
-                {/* Inspiration Card */}
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-shadow">
-                  <CardHeader className="bg-rose-500 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <Lightbulb className="h-4 w-4" /> Creative Spark
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5 space-y-4">
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed">
-                      "Every great discovery begins with a single line. Today, try combining three different shapes to create a futuristic vehicle!"
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button variant="outline" className="rounded-xl h-12 text-[10px] font-black gap-2"><Sparkles className="h-3 w-3 text-rose-500" /> Random Theme</Button>
-                      <Button variant="outline" className="rounded-xl h-12 text-[10px] font-black gap-2"><ImageIcon className="h-3 w-3 text-rose-500" /> References</Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Templates Quick Start */}
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
-                  <CardHeader className="bg-slate-800 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <LayoutTemplate className="h-4 w-4" /> Quick Templates
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5">
-                    <div className="grid grid-cols-1 gap-3">
-                      {templates.slice(0, 2).map((temp) => (
-                        <div key={temp.id} className="relative h-24 rounded-2xl overflow-hidden cursor-pointer group/item shadow-sm hover:shadow-md transition-all" onClick={() => canvasRef.current?.applyTemplate(temp.img)}>
-                          <img src={temp.img} className="object-cover w-full h-full group-hover/item:scale-110 transition-transform duration-500" alt="" />
-                          <div className="absolute inset-0 bg-slate-900/40 group-hover/item:bg-slate-900/20 transition-colors" />
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-xs font-black text-white uppercase tracking-widest">{temp.title}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
 
-              {/* Center Column: The Canvas Workspace */}
               <div className="flex flex-col items-center">
                 <div className="w-full relative group">
                   <motion.div 
@@ -366,21 +279,16 @@ export default function CreativeWorkspace() {
                       tool={tool}
                       color={color}
                       size={size}
-                      stampEmoji={sticker}
                       onSaveHistory={() => {}}
                     />
                   </motion.div>
-                  
-                  {/* Visual Hint for Centered Canvas */}
                   <div className="mt-6 flex items-center gap-4 text-slate-400 font-medium italic text-sm">
-                    <MousePointer2 className="h-4 w-4" /> Click and drag to start your mission.
+                    <MousePointer2 className="h-4 w-4" /> {tool === 'select' ? 'Click objects to move and resize.' : `Using ${tool} tool.`}
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Interactive Resource Cards */}
               <div className="space-y-6">
-                {/* AI Mentor Card */}
                 <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
                   <CardHeader className="bg-indigo-600 text-white p-5">
                     <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
@@ -392,61 +300,17 @@ export default function CreativeWorkspace() {
                   </CardContent>
                 </Card>
 
-                {/* Stickers Card */}
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
-                  <CardHeader className="bg-orange-600 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <StampIcon className="h-4 w-4" /> Sticker Library
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5">
-                    <StickerPanel onSelectSticker={(s) => { setSticker(s); setTool('stamp'); }} />
-                  </CardContent>
-                </Card>
-
-                {/* Blueprints Card */}
                 <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
                   <CardHeader className="bg-emerald-600 text-white p-5">
                     <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <LayoutTemplate className="h-4 w-4" /> Learning Blueprints
+                      <LayoutTemplate className="h-4 w-4" /> Blueprints
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-5">
-                    <div className="grid grid-cols-1 gap-3">
-                      {templates.map((temp) => (
-                        <div key={temp.id} className="relative h-16 rounded-xl overflow-hidden group/item cursor-pointer shadow-sm hover:shadow-md transition-all" onClick={() => canvasRef.current?.applyTemplate(temp.img)}>
-                          <img src={temp.img} className="object-cover w-full h-full group-hover/item:scale-110 transition-transform duration-500" alt="" />
-                          <div className="absolute inset-0 bg-emerald-900/40 group-hover/item:bg-emerald-900/20 transition-colors" />
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{temp.title}</span>
-                          </div>
-                        </div>
+                    <div className="space-y-3">
+                      {['Solar System', 'Cell Biology', 'Water Cycle'].map(t => (
+                        <Button key={t} variant="outline" className="w-full justify-start rounded-xl font-bold h-12 gap-2"><ImageIcon className="h-4 w-4" /> {t}</Button>
                       ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Resource Tools Card */}
-                <Card className="rounded-[2.5rem] border-none shadow-lg bg-white overflow-hidden group">
-                  <CardHeader className="bg-cyan-600 text-white p-5">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                      <Library className="h-4 w-4" /> Resource Tools
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-5 space-y-6">
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button variant="outline" className="rounded-2xl h-16 flex-col gap-1 text-[9px] font-black border-2 border-slate-100 hover:border-cyan-500 hover:text-cyan-600 transition-all"><ImageIcon className="h-4 w-4 text-cyan-600" /> Image</Button>
-                      <Button variant="outline" className="rounded-2xl h-16 flex-col gap-1 text-[9px] font-black border-2 border-slate-100 hover:border-rose-500 hover:text-rose-600 transition-all"><FileText className="h-4 w-4 text-rose-600" /> Report</Button>
-                    </div>
-                    <div className="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                      <div className="space-y-3">
-                        <label className="text-[9px] font-black flex items-center justify-between uppercase tracking-widest text-slate-400"><span>Brightness</span> <Sun className="h-3 w-3" /></label>
-                        <Slider defaultValue={[50]} max={100} step={1} className="[&_[role=slider]]:h-4 [&_[role=slider]]:w-4" />
-                      </div>
-                      <div className="space-y-3">
-                        <label className="text-[9px] font-black flex items-center justify-between uppercase tracking-widest text-slate-400"><span>Contrast</span> <Contrast className="h-3 w-3" /></label>
-                        <Slider defaultValue={[50]} max={100} step={1} className="[&_[role=slider]]:h-4 [&_[role=slider]]:w-4" />
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
