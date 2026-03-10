@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { doc, collection, query, limit } from "firebase/firestore"
+import { doc, collection } from "firebase/firestore"
 import { useUser, useFirestore, useDoc, useCollection } from "@/firebase"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
@@ -14,20 +14,13 @@ import {
   Flame,
   Rocket,
   Gamepad2,
-  MessageSquare,
   Lightbulb,
-  Map as MapIcon,
   Video,
   Sparkles,
   Calendar,
   ChevronRight,
-  Palette,
-  Star,
-  Target,
   Zap,
-  TrendingUp,
   Loader2,
-  Trophy,
   ArrowRight,
   Bot
 } from "lucide-react"
@@ -35,7 +28,9 @@ import Link from "next/link"
 import Image from "next/image"
 import { MissionPanel } from "@/components/mission/mission-panel"
 import { NotificationBell } from "@/components/notifications/notification-bell"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
+import { Progress } from "@/components/ui/progress"
 
 const DEFAULT_MISSIONS = [
   { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
@@ -221,8 +216,8 @@ export default function Dashboard() {
                 <h3 className="text-3xl font-black flex items-center gap-4 text-foreground">
                   <Calendar className="h-8 w-8 text-primary" /> Daily Learning Adventure
                 </h3>
-                <Button variant="ghost" className="text-primary font-black gap-2 hover:bg-primary/5 rounded-xl">
-                  View Roadmap <ChevronRight className="h-4 w-4" />
+                <Button variant="ghost" className="text-primary font-black gap-2 hover:bg-primary/5 rounded-xl" asChild>
+                  <Link href="/planner">View Roadmap <ChevronRight className="h-4 w-4" /></Link>
                 </Button>
               </div>
               
