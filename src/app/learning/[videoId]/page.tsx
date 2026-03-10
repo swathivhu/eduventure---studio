@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
@@ -28,6 +27,7 @@ import Image from "next/image"
 import { useUser, useFirestore, useDoc } from "@/firebase"
 import { doc } from "firebase/firestore"
 import { recordActivity } from "@/lib/streak-utils"
+import { MascotCharacter } from "@/components/mascot/mascot-character"
 
 const videoModules = [
   { id: "sci-1", title: "The Solar System Explained", subject: "Science", duration: "6m", progress: 0, rating: 4.9, description: "Learn about planets, orbits, and space in a simple way.", img: "https://picsum.photos/seed/solar-system/600/400", videoUrl: "https://www.youtube.com/embed/libKVRa01L8" },
@@ -117,8 +117,13 @@ export default function VideoPlayerPage() {
                 
                 {isPlaying && videoProgress === 100 && (
                   <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60">
-                    <div className="bg-white/90 backdrop-blur-md p-8 rounded-[2.5rem] text-center space-y-4 animate-in zoom-in-95">
-                      <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
+                    <div className="bg-white/90 backdrop-blur-md p-8 rounded-[2.5rem] text-center space-y-6 animate-in zoom-in-95">
+                      <MascotCharacter 
+                        state="celebrate" 
+                        message="Whoa! You nailed it! +20 XP for your brilliant brain!" 
+                        size="lg"
+                        className="mx-auto"
+                      />
                       <h3 className="text-2xl font-black">Mission Accomplished!</h3>
                       <Button onClick={handleComplete} disabled={isCompleted} className="rounded-xl font-black bg-green-500 hover:bg-green-600">
                         {isCompleted ? 'Rewards Collected' : 'Collect +20 XP'}

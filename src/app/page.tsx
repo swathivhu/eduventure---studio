@@ -31,6 +31,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
+import { MascotCharacter } from "@/components/mascot/mascot-character"
 
 const DEFAULT_MISSIONS = [
   { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", icon: Video, color: "bg-blue-500", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
@@ -135,13 +136,13 @@ export default function Dashboard() {
                   <p className="text-lg opacity-90 font-medium max-w-md">Complete today's missions to unlock the <span className="text-accent italic"> "Space Pioneer"</span> badge!</p>
                   <Button className="bg-white text-primary hover:bg-accent hover:text-white font-black rounded-2xl h-14 px-10 text-lg shadow-xl transition-all" onClick={() => setMissionOpen(true)}>Launch Mission</Button>
                 </div>
-                <motion.div 
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                  className="absolute right-12 bottom-12 opacity-20 group-hover:opacity-40 transition-opacity"
-                >
-                  <Rocket className="h-48 w-48 rotate-45" />
-                </motion.div>
+                <div className="absolute right-12 bottom-12 opacity-20 group-hover:opacity-40 transition-opacity">
+                  <MascotCharacter 
+                    state="wave" 
+                    size="xl" 
+                    className="rotate-12 border-none shadow-none bg-transparent"
+                  />
+                </div>
               </section>
 
               {/* Enhanced Streak Widget with Mascot */}
@@ -157,30 +158,17 @@ export default function Dashboard() {
 
                 <div className="space-y-4">
                   <div className="relative">
-                    <motion.div 
-                      animate={{ scale: isActiveToday ? [1, 1.1, 1] : 1 }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      className={cn(
-                        "h-24 w-24 rounded-[2.5rem] flex items-center justify-center mx-auto shadow-lg transition-all",
-                        isActiveToday ? "bg-orange-100 ring-4 ring-orange-50" : "bg-slate-50 grayscale"
-                      )}
-                    >
-                      <Flame className={cn("h-14 w-14", isActiveToday ? "text-orange-500 fill-orange-500" : "text-slate-300")} />
-                    </motion.div>
-                    {!isActiveToday && (
-                      <div className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-lg animate-bounce">
-                        <Zap className="h-4 w-4 fill-white" />
-                      </div>
-                    )}
+                    <MascotCharacter 
+                      state={isActiveToday ? 'happy' : 'idle'}
+                      message={isActiveToday ? "You're on fire today! Keep it up!" : "Don't let your streak expire!"}
+                      size="lg"
+                    />
                   </div>
                   
                   <div>
                     <h3 className="text-3xl font-black text-slate-900">{profile.streak || 0} Day Streak!</h3>
                     <div className="flex items-center justify-center gap-2 mt-2">
-                      <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center border-2 border-white shadow-sm shrink-0">
-                        <Bot className="h-5 w-5 text-primary" />
-                      </div>
-                      <p className="text-[11px] font-bold text-muted-foreground italic leading-tight text-left">
+                      <p className="text-[11px] font-bold text-muted-foreground italic leading-tight">
                         {isActiveToday 
                           ? "Looking sharp, Explorer! Your streak is safe for today." 
                           : "Finish one lesson to keep the flame alive!"}

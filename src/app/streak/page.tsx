@@ -28,6 +28,7 @@ import { useUser, useFirestore, useDoc } from "@/firebase"
 import { doc } from "firebase/firestore"
 import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
+import { MascotCharacter } from "@/components/mascot/mascot-character"
 
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -92,64 +93,23 @@ export default function StreakPage() {
             {/* 1. Mascot & Streak Hero */}
             <section className="flex flex-col items-center text-center space-y-8">
               <div className="relative">
-                <motion.div 
-                  animate={{ 
-                    scale: isActiveToday ? [1, 1.1, 1] : 1,
-                    rotate: isActiveToday ? [0, 5, -5, 0] : 0
-                  }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="relative z-10"
-                >
-                  <div className="absolute inset-0 bg-orange-200 rounded-full blur-3xl opacity-50 scale-150 animate-pulse" />
-                  <div className="relative bg-white rounded-[4rem] p-12 shadow-2xl border-8 border-orange-50 overflow-hidden">
-                    <AnimatePresence mode="wait">
-                      {isActiveToday ? (
-                        <motion.div
-                          key="active-flame"
-                          initial={{ y: 20, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: -20, opacity: 0 }}
-                        >
-                          <Flame className="h-32 w-32 mx-auto text-orange-500 fill-orange-500 drop-shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key="inactive-flame"
-                          initial={{ y: 20, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: -20, opacity: 0 }}
-                        >
-                          <Flame className="h-32 w-32 mx-auto text-slate-300 fill-slate-100" />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                    <div className="mt-4 space-y-1">
-                      <span className="text-8xl font-black text-foreground tracking-tighter leading-none">
-                        {currentStreak}
-                      </span>
-                      <p className="text-xl font-black text-orange-600 uppercase tracking-widest">
-                        Day Streak!
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Mascot Sparky */}
-                <motion.div 
-                  initial={{ x: 100, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  className="absolute -right-24 -bottom-4 hidden lg:block"
-                >
-                  <div className="bg-white p-4 rounded-3xl shadow-xl border-2 border-orange-100 max-w-[200px] relative">
-                    <p className="text-xs font-bold text-slate-600 leading-relaxed italic">
-                      "{mascotMessage}"
+                <MascotCharacter 
+                  state={isActiveToday ? 'celebrate' : 'idle'}
+                  message={mascotMessage}
+                  size="xl"
+                  className="mb-8"
+                />
+                
+                <div className="bg-white rounded-[4rem] px-12 py-8 shadow-2xl border-8 border-orange-50 overflow-hidden min-w-[240px]">
+                  <div className="space-y-1">
+                    <span className="text-8xl font-black text-foreground tracking-tighter leading-none">
+                      {currentStreak}
+                    </span>
+                    <p className="text-xl font-black text-orange-600 uppercase tracking-widest">
+                      Day Streak!
                     </p>
-                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-2 border-r-2 border-orange-100 rotate-45" />
                   </div>
-                  <div className="mt-4 h-20 w-20 bg-primary rounded-full flex items-center justify-center mx-auto shadow-lg border-4 border-white animate-bounce">
-                    <Bot className="h-10 w-10 text-white" />
-                  </div>
-                </motion.div>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -241,7 +201,7 @@ export default function StreakPage() {
                     <p className="text-xs font-medium opacity-90 leading-relaxed">Complete any lesson or quiz to protect your streak!</p>
                   </div>
                   <Button variant="secondary" className="w-full rounded-xl font-black bg-white text-orange-600 hover:bg-orange-50 border-none h-12 gap-2 shadow-xl" asChild>
-                    <a href="/learning">Launch Lesson <ArrowRight className="h-4 w-4" /></a>
+                    <Link href="/learning">Launch Lesson <ArrowRight className="h-4 w-4" /></Link>
                   </Button>
                 </Card>
               </div>
@@ -302,38 +262,6 @@ export default function StreakPage() {
                 })}
               </div>
             </section>
-
-            {/* 5. Streak Tip */}
-            <AnimatePresence>
-              {showMascotTip && (
-                <motion.div 
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 20, opacity: 0 }}
-                  className="bg-indigo-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl"
-                >
-                  <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-                    <div className="h-24 w-24 bg-white/20 rounded-[2rem] flex items-center justify-center backdrop-blur-md shrink-0">
-                      <Sparkles className="h-12 w-12 text-white animate-spin-slow" />
-                    </div>
-                    <div className="flex-1 text-center md:text-left space-y-2">
-                      <h3 className="text-2xl font-black">Pro Tip from Sparky!</h3>
-                      <p className="text-lg font-medium opacity-90 leading-relaxed">
-                        Setting a daily schedule in the <span className="font-black underline decoration-indigo-300">Mission Planner</span> is the easiest way to protect your streak. Explorers who plan ahead are 3x more likely to reach a 30-day streak!
-                      </p>
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      className="text-white hover:bg-white/10 rounded-full h-12 w-12 p-0 shrink-0"
-                      onClick={() => setShowMascotTip(false)}
-                    >
-                      <X className="h-6 w-6" />
-                    </Button>
-                  </div>
-                  <div className="absolute -bottom-12 -right-12 h-64 w-64 bg-white/10 rounded-full blur-3xl" />
-                </motion.div>
-              )}
-            </AnimatePresence>
           </main>
         </SidebarInset>
       </div>
