@@ -11,11 +11,6 @@ import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import {
   Rocket,
-  Sparkles,
-  User,
-  Languages,
-  Calendar,
-  CheckCircle2,
   ArrowRight,
   ArrowLeft,
   Loader2
@@ -32,15 +27,20 @@ const AVATARS = [
   "https://picsum.photos/seed/student-6/100/100",
 ]
 
-const LANGUAGES = ["English", "Spanish", "French", "German", "Japanese"]
+const LANGUAGES = ["English", "Spanish", "French", "Hindi", "Kannada"]
 
 export default function OnboardingPage() {
+
   const { user, loading: authLoading } = useUser()
   const db = useFirestore()
   const router = useRouter()
   const { toast } = useToast()
 
-  const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
+  const userRef = useMemo(
+    () => user ? doc(db, "users", user.uid) : null,
+    [user, db]
+  )
+
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
   const [step, setStep] = useState(1)
@@ -54,7 +54,7 @@ export default function OnboardingPage() {
   })
 
   /* ---------------------------
-     REDIRECT CONTROL (FIXED)
+     REDIRECT CONTROL
   ----------------------------*/
 
   useEffect(() => {
@@ -151,7 +151,9 @@ export default function OnboardingPage() {
         <div className="text-center space-y-4">
           <Loader2 className="animate-spin text-primary h-12 w-12 mx-auto" />
           <p className="font-black text-primary animate-pulse">
-            {isSubmitting ? "Finalizing Explorer Profile..." : "Syncing Mission Files..."}
+            {isSubmitting
+              ? "Finalizing Explorer Profile..."
+              : "Syncing Mission Files..."}
           </p>
         </div>
       </div>
@@ -167,27 +169,48 @@ export default function OnboardingPage() {
   ----------------------------*/
 
   return (
+
     <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
 
       <div className="max-w-2xl w-full space-y-8">
 
+        {/* HEADER */}
+
         <div className="text-center space-y-4">
+
+          {/* WELCOME BUNNY */}
+
+          <div className="flex justify-center">
+            <img
+              src="/waving1.gif"
+              alt="Welcome Bunny"
+              className="w-28 animate-bounce"
+            />
+          </div>
 
           <Badge className="bg-primary/10 text-primary border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
             Mission: Personalization
           </Badge>
 
           <h1 className="text-4xl md:text-5xl font-black tracking-tighter">
-            Welcome to your <span className="text-primary italic">Learning Adventure!</span>
+            Welcome to your{" "}
+            <span className="text-primary italic">
+              Learning Adventure!
+            </span>
           </h1>
 
           <p className="text-muted-foreground font-bold italic">
             Step {step} of 4
           </p>
 
-          <Progress value={progress} className="h-3 rounded-full max-w-sm mx-auto" />
+          <Progress
+            value={progress}
+            className="h-3 rounded-full max-w-sm mx-auto"
+          />
 
         </div>
+
+        {/* CARD */}
 
         <Card className="rounded-[3rem] border-none shadow-2xl bg-white p-10 md:p-14">
 
@@ -196,51 +219,55 @@ export default function OnboardingPage() {
             {/* STEP 1 */}
 
             {step === 1 && (
-
               <div className="space-y-6">
-
-                <h2 className="text-3xl font-black">What's your name?</h2>
+                <h2 className="text-3xl font-black">
+                  What's your name?
+                </h2>
 
                 <Input
                   placeholder="Explorer name"
                   value={formData.name}
                   onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
+                    setFormData({
+                      ...formData,
+                      name: e.target.value
+                    })
                   }
                 />
-
               </div>
-
             )}
 
             {/* STEP 2 */}
 
             {step === 2 && (
-
               <div className="space-y-6">
 
-                <h2 className="text-3xl font-black">How old are you?</h2>
+                <h2 className="text-3xl font-black">
+                  How old are you?
+                </h2>
 
                 <Input
                   type="number"
                   placeholder="Age"
                   value={formData.age}
                   onChange={(e) =>
-                    setFormData({ ...formData, age: e.target.value })
+                    setFormData({
+                      ...formData,
+                      age: e.target.value
+                    })
                   }
                 />
-
               </div>
-
             )}
 
             {/* STEP 3 */}
 
             {step === 3 && (
-
               <div className="space-y-6">
 
-                <h2 className="text-3xl font-black">Preferred Language</h2>
+                <h2 className="text-3xl font-black">
+                  Preferred Language
+                </h2>
 
                 <div className="grid grid-cols-3 gap-3">
 
@@ -248,9 +275,16 @@ export default function OnboardingPage() {
 
                     <Button
                       key={lang}
-                      variant={formData.language === lang ? "default" : "outline"}
+                      variant={
+                        formData.language === lang
+                          ? "default"
+                          : "outline"
+                      }
                       onClick={() =>
-                        setFormData({ ...formData, language: lang })
+                        setFormData({
+                          ...formData,
+                          language: lang
+                        })
                       }
                     >
                       {lang}
@@ -259,18 +293,17 @@ export default function OnboardingPage() {
                   ))}
 
                 </div>
-
               </div>
-
             )}
 
             {/* STEP 4 */}
 
             {step === 4 && (
-
               <div className="space-y-6">
 
-                <h2 className="text-3xl font-black">Choose your Avatar</h2>
+                <h2 className="text-3xl font-black">
+                  Choose your Avatar
+                </h2>
 
                 <div className="grid grid-cols-3 gap-6">
 
@@ -279,16 +312,16 @@ export default function OnboardingPage() {
                     <button
                       key={i}
                       onClick={() =>
-                        setFormData({ ...formData, avatar: url })
+                        setFormData({
+                          ...formData,
+                          avatar: url
+                        })
                       }
                     >
 
                       <Avatar className="h-24 w-24">
-
                         <AvatarImage src={url} />
-
                         <AvatarFallback>EV</AvatarFallback>
-
                       </Avatar>
 
                     </button>
@@ -296,9 +329,7 @@ export default function OnboardingPage() {
                   ))}
 
                 </div>
-
               </div>
-
             )}
 
             {/* NAVIGATION */}
@@ -345,5 +376,6 @@ export default function OnboardingPage() {
       </div>
 
     </div>
+
   )
 }

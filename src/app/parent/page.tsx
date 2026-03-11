@@ -34,7 +34,8 @@ import {
   Bell,
   Star,
   Trophy,
-  Zap
+  Zap,
+  ChevronRight
 } from "lucide-react"
 
 const activityData = [
@@ -296,5 +297,3 @@ export default function ParentDashboard() {
     </SidebarProvider>
   )
 }
-
-import { ChevronRight } from "lucide-react"
