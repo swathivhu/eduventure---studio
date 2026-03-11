@@ -9,12 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import {
-  Rocket,
-  ArrowRight,
-  ArrowLeft,
-  Loader2
-} from "lucide-react"
+import { Rocket, ArrowRight, ArrowLeft, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
@@ -53,10 +48,6 @@ export default function OnboardingPage() {
     avatar: AVATARS[0]
   })
 
-  /* ---------------------------
-     REDIRECT CONTROL
-  ----------------------------*/
-
   useEffect(() => {
 
     if (authLoading) return
@@ -74,16 +65,8 @@ export default function OnboardingPage() {
 
   }, [user, authLoading, profile, profileLoading, router])
 
-  /* ---------------------------
-     STEPS
-  ----------------------------*/
-
   const nextStep = () => setStep(prev => Math.min(prev + 1, 4))
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1))
-
-  /* ---------------------------
-     COMPLETE ONBOARDING
-  ----------------------------*/
 
   const handleComplete = async () => {
 
@@ -141,10 +124,6 @@ export default function OnboardingPage() {
     }
   }
 
-  /* ---------------------------
-     LOADING STATE
-  ----------------------------*/
-
   if (authLoading || profileLoading || isSubmitting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
@@ -164,29 +143,39 @@ export default function OnboardingPage() {
 
   const progress = (step / 4) * 100
 
-  /* ---------------------------
-     UI
-  ----------------------------*/
-
   return (
 
     <div className="min-h-screen bg-[#E8F1F8] flex flex-col items-center justify-center p-6">
 
       <div className="max-w-2xl w-full space-y-8">
 
+        {/* DUOLINGO STYLE MASCOT */}
+
+        <div className="flex flex-col items-center gap-6">
+
+          <img
+            src="/waving1.gif"
+            alt="Nova Bunny"
+            className="w-36"
+          />
+
+          <div className="bg-white shadow-lg px-6 py-4 rounded-2xl text-center max-w-sm font-semibold text-gray-700">
+
+            Hi Explorer! 👋 <br />
+
+            I'm <span className="text-primary font-bold">Nova the Bunny</span>.
+
+            <br /><br />
+
+            I'll help you set up your learning adventure.
+
+          </div>
+
+        </div>
+
         {/* HEADER */}
 
         <div className="text-center space-y-4">
-
-          {/* WELCOME BUNNY */}
-
-          <div className="flex justify-center">
-            <img
-              src="/waving1.gif"
-              alt="Welcome Bunny"
-              className="w-28 animate-bounce"
-            />
-          </div>
 
           <Badge className="bg-primary/10 text-primary border-none px-6 py-2 rounded-full font-black uppercase tracking-widest text-xs">
             Mission: Personalization
@@ -216,8 +205,6 @@ export default function OnboardingPage() {
 
           <CardContent className="p-0 space-y-8">
 
-            {/* STEP 1 */}
-
             {step === 1 && (
               <div className="space-y-6">
                 <h2 className="text-3xl font-black">
@@ -236,8 +223,6 @@ export default function OnboardingPage() {
                 />
               </div>
             )}
-
-            {/* STEP 2 */}
 
             {step === 2 && (
               <div className="space-y-6">
@@ -259,8 +244,6 @@ export default function OnboardingPage() {
                 />
               </div>
             )}
-
-            {/* STEP 3 */}
 
             {step === 3 && (
               <div className="space-y-6">
@@ -295,8 +278,6 @@ export default function OnboardingPage() {
                 </div>
               </div>
             )}
-
-            {/* STEP 4 */}
 
             {step === 4 && (
               <div className="space-y-6">
