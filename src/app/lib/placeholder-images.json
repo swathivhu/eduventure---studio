@@ -1,0 +1,59 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "owl-wave",
+      "description": "Friendly owl mascot waving",
+      "imageUrl": "https://picsum.photos/seed/owl-wave-blue/400/400",
+      "imageHint": "cartoon owl"
+    },
+    {
+      "id": "owl-dance",
+      "description": "Owl mascot dancing with joy",
+      "imageUrl": "https://picsum.photos/seed/owl-dance-joy/400/400",
+      "imageHint": "cartoon owl"
+    },
+    {
+      "id": "owl-celebrate",
+      "description": "Owl mascot celebrating a win",
+      "imageUrl": "https://picsum.photos/seed/owl-party-confetti/400/400",
+      "imageHint": "cartoon owl"
+    },
+    {
+      "id": "owl-thinking",
+      "description": "Owl mascot in deep thought",
+      "imageUrl": "https://picsum.photos/seed/owl-thinking-smart/400/400",
+      "imageHint": "cartoon owl"
+    },
+    {
+      "id": "module-space",
+      "description": "Space exploration adventure",
+      "imageUrl": "https://picsum.photos/seed/space-edu/600/400",
+      "imageHint": "space universe"
+    },
+    {
+      "id": "module-ocean",
+      "description": "Deep sea biology mission",
+      "imageUrl": "https://picsum.photos/seed/ocean-edu/600/400",
+      "imageHint": "ocean submarine"
+    },
+    {
+      "id": "module-history",
+      "description": "Ancient civilization discovery",
+      "imageUrl": "https://picsum.photos/seed/history-edu/600/400",
+      "imageHint": "ancient ruins"
+    },
+    {
+      "id": "avatar-student",
+      "description": "Friendly student avatar",
+      "imageUrl": "https://picsum.photos/seed/student-1/200/200",
+      "imageHint": "student avatar"
+    },
+    {
+      "id": "hero-dashboard",
+      "description": "Hero image for dashboard",
+      "imageUrl": "https://picsum.photos/seed/edu-hero/1200/400",
+      "imageHint": "learning adventure"
+    }
+  ]
+}

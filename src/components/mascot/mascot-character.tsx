@@ -1,9 +1,11 @@
+
 "use client"
 
 import React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export type MascotState = 'idle' | 'happy' | 'wave' | 'celebrate' | 'thinking'
 
@@ -35,22 +37,23 @@ export function MascotCharacter({
     xl: 256
   }
 
-  // Map state to the specific owl image files requested
-  const getMascotImage = () => {
+  // Get the correct image data from the central placeholder registry
+  const getMascotData = () => {
     switch (state) {
       case 'happy':
-        return "/mascot/owl-dance.png"
+        return PlaceHolderImages.find(i => i.id === 'owl-dance')
       case 'celebrate':
-        return "/mascot/owl-celebrate.png"
+        return PlaceHolderImages.find(i => i.id === 'owl-celebrate')
       case 'thinking':
-        return "/mascot/owl-thinking.png"
+        return PlaceHolderImages.find(i => i.id === 'owl-thinking')
       case 'wave':
-        return "/mascot/owl-wave.png"
       case 'idle':
       default:
-        return "/mascot/owl-wave.png"
+        return PlaceHolderImages.find(i => i.id === 'owl-wave')
     }
   }
+
+  const mascotData = getMascotData()
 
   const getAnimation = () => {
     switch (state) {
@@ -110,25 +113,23 @@ export function MascotCharacter({
       <motion.div
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center transition-all",
+          "relative flex items-center justify-center transition-all overflow-hidden rounded-full border-4 border-white shadow-xl bg-slate-100",
           sizeClasses[size]
         )}
       >
-        <Image 
-          src={getMascotImage()} 
-          alt="Owl Mascot"
-          width={imageDimensions[size]}
-          height={imageDimensions[size]}
-          className="object-contain"
-          priority
-          onError={(e) => {
-            // Fallback to wave if specific state image is missing
-            const target = e.target as HTMLImageElement;
-            if (target.src !== "/mascot/owl-wave.png") {
-              target.src = "/mascot/owl-wave.png";
-            }
-          }}
-        />
+        {mascotData ? (
+          <Image 
+            src={mascotData.imageUrl} 
+            alt={mascotData.description}
+            width={imageDimensions[size]}
+            height={imageDimensions[size]}
+            className="object-cover w-full h-full"
+            data-ai-hint={mascotData.imageHint}
+            priority
+          />
+        ) : (
+          <div className="flex items-center justify-center text-4xl">🦉</div>
+        )}
         
         {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
@@ -136,7 +137,7 @@ export function MascotCharacter({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute -top-4 -right-4 text-yellow-400"
+            className="absolute -top-2 -right-2 text-yellow-400 z-10"
           >
             ✨
           </motion.div>
