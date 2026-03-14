@@ -1,8 +1,9 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
+import Image from "next/image"
 
 export type MascotState = 'idle' | 'happy' | 'wave' | 'celebrate' | 'thinking'
 
@@ -19,6 +20,7 @@ export function MascotCharacter({
   className,
   size = 'md'
 }: MascotCharacterProps) {
+  const [imgSrc, setImgSrc] = useState("/mascot/owl.png")
   
   const sizeClasses = {
     sm: "h-16 w-16",
@@ -85,22 +87,17 @@ export function MascotCharacter({
       <motion.div
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center rounded-full border-4 border-white shadow-2xl bg-white overflow-visible",
+          "relative flex items-center justify-center rounded-full border-4 border-white shadow-2xl bg-white overflow-hidden",
           sizeClasses[size]
         )}
       >
-        <img 
-          src="/mascot/owl.png" 
+        <Image 
+          src={imgSrc}
           alt="Owl Mascot"
-          style={{ 
-            width: '100%', 
-            height: '100%', 
-            objectFit: 'contain',
-            display: 'block',
-            opacity: 1,
-            visibility: 'visible'
-          }}
-          className="pointer-events-none"
+          fill
+          className="object-contain p-2"
+          priority
+          onError={() => setImgSrc("https://picsum.photos/seed/owl-avatar/400/400")}
         />
         
         {state === 'celebrate' && (
