@@ -102,7 +102,7 @@ export default function Dashboard() {
                 <AvatarFallback>E</AvatarFallback>
               </Avatar>
               <div>
-                <h1 className="text-lg font-black">
+                <h1 className="text-lg font-black text-foreground">
                   Welcome back, {profile.displayName}! 🚀
                 </h1>
                 <p className="text-xs font-bold text-muted-foreground uppercase">
@@ -129,117 +129,116 @@ export default function Dashboard() {
           </header>
 
           <main className="p-8 space-y-12 max-w-7xl mx-auto">
-            {/* HERO */}
+            {/* HERO - Set overflow-visible to ensure mascot is seen */}
             <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center overflow-visible">
-              <motion.div
-                animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
-                transition={{ duration: 15, repeat: Infinity }}
-                className="absolute inset-0 opacity-30 pointer-events-none"
-              />
               <div className="relative z-10 space-y-6 flex-1">
                 <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
                   ACTIVE QUEST
                 </Badge>
-                <h2 className="text-5xl font-black max-w-2xl leading-tight">
+                <h2 className="text-5xl font-black max-w-2xl leading-tight tracking-tight">
                   Your Journey Continues...
                 </h2>
-                <p className="opacity-90 max-w-md text-lg">
+                <p className="opacity-90 max-w-md text-lg font-medium">
                   Complete today's missions to unlock the Space Pioneer badge.
                 </p>
                 <Button
                   onClick={() => setMissionOpen(true)}
-                  className="bg-white text-primary hover:bg-yellow-300 font-black rounded-2xl px-10 py-6 text-lg transition-transform hover:scale-105"
+                  className="bg-white text-primary hover:bg-yellow-300 font-black rounded-2xl px-10 py-6 text-lg transition-transform hover:scale-105 shadow-xl"
                 >
                   Launch Mission 🚀
                 </Button>
               </div>
 
-              {/* DYNAMIC MASCOT - Absolute positioned with high z-index */}
-              <div className="absolute right-8 bottom-8 z-[100]">
+              {/* SPARK THE OWL - Absolute positioned with high z-index and forced visibility */}
+              <div className="absolute right-10 bottom-10 z-[100] transform translate-y-4">
                 <MascotCharacter 
-                  state="wave"
-                  size="lg"
-                  message={isActiveToday ? `You're on fire today, ${profile.displayName}!` : "Ready for a new adventure?"}
+                  state={isActiveToday ? "celebrate" : "wave"}
+                  size="xl"
+                  message={isActiveToday ? `You're on fire, ${profile.displayName}!` : "Ready for a new adventure?"}
                 />
               </div>
             </section>
 
-            {/* STREAK */}
+            {/* STREAK OVERVIEW */}
             <Card className="rounded-[40px] shadow-xl p-8 bg-white relative overflow-hidden">
-              <div className="flex flex-col md:flex-row items-center gap-8">
-                <div className="shrink-0">
+              <div className="flex flex-col md:flex-row items-center gap-10">
+                <div className="shrink-0 scale-110">
                   <MascotCharacter 
-                    state={isActiveToday ? "celebrate" : "thinking"}
-                    message={isActiveToday ? "Your brain is on fire!" : "Let's keep that streak alive!"}
+                    state={isActiveToday ? "happy" : "thinking"}
+                    message={isActiveToday ? "Perfect consistency!" : "Keep the spark alive!"}
                     size="lg"
                   />
                 </div>
                 <div className="flex-1 text-center md:text-left space-y-4 w-full">
-                  <h3 className="text-3xl font-black">
+                  <h3 className="text-4xl font-black text-foreground">
                     {profile.streak || 0} Day Streak 🔥
                   </h3>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-black uppercase tracking-widest text-muted-foreground">
-                      <span>Daily Mission Status</span>
-                      <span>{isActiveToday ? "Complete" : "Incomplete"}</span>
+                      <span>Daily Activity Goal</span>
+                      <span>{isActiveToday ? "Mission Clear" : "In Progress"}</span>
                     </div>
                     <Progress
                       value={isActiveToday ? 100 : 0}
-                      className="h-4 rounded-full"
+                      className="h-4 rounded-full bg-slate-100"
                     />
                   </div>
                   <Button
-                    className="rounded-xl font-black"
+                    className="rounded-xl font-black h-12 px-8 shadow-lg shadow-primary/20"
                     asChild
                   >
                     <Link href="/streak">
-                      {isActiveToday ? "View Milestones" : "Protect My Streak"} <ChevronRight className="h-4 w-4 ml-1" />
+                      {isActiveToday ? "Check Rewards" : "Protect My Streak"} <ChevronRight className="h-4 w-4 ml-1" />
                     </Link>
                   </Button>
                 </div>
               </div>
             </Card>
 
-            {/* DAILY MISSIONS */}
+            {/* DAILY MISSIONS GRID */}
             <section className="space-y-8">
-              <div className="flex justify-between items-center">
-                <h3 className="text-3xl font-black flex gap-3 items-center">
-                  <Calendar className="text-primary" />
-                  Daily Learning Adventure
+              <div className="flex justify-between items-center px-2">
+                <h3 className="text-3xl font-black flex gap-3 items-center text-foreground">
+                  <Calendar className="text-primary h-8 w-8" />
+                  Daily Adventure Log
                 </h3>
                 <Link href="/planner">
-                  <Button variant="ghost" className="font-black">
-                    View Roadmap <ChevronRight className="h-4 w-4 ml-1" />
+                  <Button variant="ghost" className="font-black text-primary hover:bg-primary/5 rounded-xl">
+                    Full Roadmap <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </Link>
               </div>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {displayMissions.map((plan: any, i: number) => (
                   <Card
                     key={i}
-                    className="overflow-hidden rounded-[32px] shadow-xl bg-white hover:-translate-y-2 transition-all hover:shadow-2xl group"
+                    className="overflow-hidden rounded-[32px] shadow-xl bg-white border-none adventure-card-hover group"
                   >
-                    <div className="relative h-44">
+                    <div className="relative h-48">
                       <Image
                         src={plan.img || "https://picsum.photos/seed/edu/400/300"}
                         fill
                         alt={plan.title}
-                        className="object-cover group-hover:scale-110 transition"
+                        className="object-cover group-hover:scale-110 transition-transform duration-700"
                       />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <CardContent className="p-6 space-y-4">
-                      <h4 className="font-black text-lg">
+                      <Badge variant="secondary" className="bg-primary/5 text-primary border-none font-bold uppercase text-[10px]">
+                        {plan.type || "MISSION"}
+                      </Badge>
+                      <h4 className="font-black text-lg leading-tight text-foreground h-12 line-clamp-2">
                         {plan.title}
                       </h4>
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-1 text-yellow-500 font-black">
+                      <div className="flex justify-between items-center pt-2">
+                        <div className="flex items-center gap-1.5 text-yellow-600 font-black text-sm bg-yellow-50 px-3 py-1 rounded-full border border-yellow-100">
                           <Zap className="h-4 w-4 fill-yellow-500" />
-                          {plan.xp}
+                          {plan.xp} XP
                         </div>
                         <Button
                           size="sm"
-                          className="rounded-xl font-black"
+                          className="rounded-xl font-black h-10 px-6 shadow-md shadow-primary/20"
                         >
                           Start
                         </Button>

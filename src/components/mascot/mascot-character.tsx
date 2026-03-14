@@ -64,16 +64,17 @@ export function MascotCharacter({
   }
 
   return (
-    <div className={cn("flex flex-col items-center relative", className)}>
+    <div className={cn("flex flex-col items-center relative", className)} style={{ zIndex: 999 }}>
+      {/* Speech bubble */}
       <AnimatePresence>
         {message && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-36 z-[60]"
+            className="absolute -top-32 z-[1000] w-max"
           >
-            <div className="bg-white px-6 py-4 rounded-[2.5rem] shadow-2xl border-4 border-primary/10 relative min-w-[220px] max-w-[300px]">
+            <div className="bg-white px-6 py-4 rounded-[2rem] shadow-2xl border-4 border-primary/10 relative min-w-[180px] max-w-[280px]">
               <p className="text-sm font-black text-slate-700 italic text-center leading-relaxed">
                 "{message}"
               </p>
@@ -83,25 +84,27 @@ export function MascotCharacter({
         )}
       </AnimatePresence>
 
+      {/* Mascot character */}
       <motion.div
         animate={getAnimation()}
+        initial={{ opacity: 1, scale: 1 }}
         className={cn(
-          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white overflow-hidden z-50",
+          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white z-[999]",
           sizeClasses[size]
         )}
       >
         <img 
           src="/mascot/owl.png" 
-          alt="Owl Mascot"
-          className="w-full h-full object-contain p-2 block"
+          alt="Sparky the Owl"
+          className="w-[85%] h-[85%] object-contain block"
+          style={{ visibility: 'visible', opacity: 1 }}
         />
         
         {state === 'celebrate' && (
           <motion.div
-            initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 0], scale: [0.8, 1.5, 0.8] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute -top-4 -right-4 text-2xl z-20"
+            className="absolute -top-4 -right-4 text-2xl"
           >
             ✨
           </motion.div>
