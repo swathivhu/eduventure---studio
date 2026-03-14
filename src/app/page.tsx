@@ -181,11 +181,14 @@ Launch Mission 🚀
 
 </div>
 
-<div className="absolute right-10 bottom-0 opacity-40">
+<div className="absolute right-10 top-10 opacity-90">
 
-<MascotCharacter
-state="wave"
-size="xl"
+<Image
+  src="/mascot/owl.png"
+  alt="Owl Mascot"
+  width={180}
+  height={180}
+  priority
 />
 
 </div>
