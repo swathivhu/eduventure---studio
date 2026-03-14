@@ -156,11 +156,14 @@ export default function Dashboard() {
               </div>
 
               {/* MASCOT */}
-              <div className="absolute right-8 bottom-0">
-                <MascotCharacter 
-                  state={isActiveToday ? "happy" : "idle"}
-                  size="xl"
-                  className="translate-y-4"
+              <div className="absolute right-10 bottom-0 hidden lg:block">
+                <Image 
+                  src="/mascot/owl.png"
+                  alt="Owl Mascot"
+                  width={180}
+                  height={180}
+                  priority
+                  className="animate-float"
                 />
               </div>
             </section>
