@@ -4,25 +4,42 @@ import React, { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useUser, useFirestore, useDoc } from "@/firebase"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
+
 import { Rocket, ArrowRight, ArrowLeft, Loader2 } from "lucide-react"
+
 import { useToast } from "@/hooks/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { cn } from "@/lib/utils"
 
-const AVATARS = [
-  "https://picsum.photos/seed/student-1/100/100",
-  "https://picsum.photos/seed/student-2/100/100",
-  "https://picsum.photos/seed/student-3/100/100",
-  "https://picsum.photos/seed/student-4/100/100",
-  "https://picsum.photos/seed/student-5/100/100",
-  "https://picsum.photos/seed/student-6/100/100",
+const AVATARS: string[] = [
+  "/avatars/avatar1.jpg",
+  "/avatars/avatar2.png",
+  "/avatars/avatar3.jpg",
+  "/avatars/avatar4.jpg",
+  "/avatars/avatar5.png",
+  "/avatars/avatar6.jpg"
 ]
 
-const LANGUAGES = ["English", "Spanish", "French", "Hindi", "Kannada"]
+const LANGUAGES: string[] = [
+  "English",
+  "Spanish",
+  "French",
+  "Hindi",
+  "Kannada"
+]
+
+type FormDataType = {
+  name: string
+  age: string
+  language: string
+  avatar: string
+}
 
 export default function OnboardingPage() {
 
@@ -38,10 +55,10 @@ export default function OnboardingPage() {
 
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
-  const [step, setStep] = useState(1)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [step, setStep] = useState<number>(1)
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormDataType>({
     name: "",
     age: "",
     language: "English",
@@ -149,7 +166,7 @@ export default function OnboardingPage() {
 
       <div className="max-w-2xl w-full space-y-8">
 
-        {/* DUOLINGO STYLE MASCOT */}
+        {/* Mascot */}
 
         <div className="flex flex-col items-center gap-6">
 
@@ -205,6 +222,8 @@ export default function OnboardingPage() {
 
           <CardContent className="p-0 space-y-8">
 
+            {/* STEP 1 */}
+
             {step === 1 && (
               <div className="space-y-6">
                 <h2 className="text-3xl font-black">
@@ -223,6 +242,8 @@ export default function OnboardingPage() {
                 />
               </div>
             )}
+
+            {/* STEP 2 */}
 
             {step === 2 && (
               <div className="space-y-6">
@@ -244,6 +265,8 @@ export default function OnboardingPage() {
                 />
               </div>
             )}
+
+            {/* STEP 3 */}
 
             {step === 3 && (
               <div className="space-y-6">
@@ -279,6 +302,8 @@ export default function OnboardingPage() {
               </div>
             )}
 
+            {/* STEP 4 */}
+
             {step === 4 && (
               <div className="space-y-6">
 
@@ -300,9 +325,19 @@ export default function OnboardingPage() {
                       }
                     >
 
-                      <Avatar className="h-24 w-24">
+                      <Avatar
+                        className={cn(
+                          "h-24 w-24 cursor-pointer border-4 transition-all duration-300",
+                          formData.avatar === url
+                            ? "border-primary scale-110 shadow-lg"
+                            : "border-transparent hover:scale-105"
+                        )}
+                      >
+
                         <AvatarImage src={url} />
+
                         <AvatarFallback>EV</AvatarFallback>
+
                       </Avatar>
 
                     </button>
