@@ -2,7 +2,6 @@
 
 import React from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 export type MascotState = 'idle' | 'happy' | 'wave' | 'celebrate' | 'thinking'
@@ -28,13 +27,6 @@ export function MascotCharacter({
     xl: "h-64 w-64"
   }
 
-  const imageDimensions = {
-    sm: 64,
-    md: 96,
-    lg: 160,
-    xl: 256
-  }
-
   const getAnimation = () => {
     switch (state) {
       case 'happy':
@@ -53,12 +45,13 @@ export function MascotCharacter({
       case 'thinking':
         return {
           x: [0, -2, 2, -2, 0],
-          opacity: [1, 0.9, 1],
+          scale: [1, 0.98, 1],
           transition: { duration: 2, repeat: Infinity }
         }
       case 'wave':
         return {
           rotate: [0, 10, -10, 10, -10, 0],
+          y: [0, -5, 0],
           transition: { duration: 2, repeat: Infinity }
         }
       case 'idle':
@@ -71,14 +64,14 @@ export function MascotCharacter({
   }
 
   return (
-    <div className={cn("flex flex-col items-center relative group", className)}>
+    <div className={cn("flex flex-col items-center relative z-50", className)}>
       <AnimatePresence>
         {message && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-28 z-20"
+            className="absolute -top-32 z-50"
           >
             <div className="bg-white px-6 py-4 rounded-[2.5rem] shadow-2xl border-4 border-primary/10 relative min-w-[220px] max-w-[300px]">
               <p className="text-sm font-black text-slate-700 italic text-center leading-relaxed">
@@ -91,28 +84,30 @@ export function MascotCharacter({
       </AnimatePresence>
 
       <motion.div
+        initial={{ opacity: 1, scale: 1 }}
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center transition-all overflow-hidden rounded-full border-4 border-white shadow-xl bg-slate-100",
+          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white",
           sizeClasses[size]
         )}
       >
-        <Image 
+        {/* Using standard img tag for immediate local asset visibility */}
+        <img 
           src="/mascot/owl.png" 
           alt="Owl Mascot"
-          width={imageDimensions[size]}
-          height={imageDimensions[size]}
-          className="object-cover w-full h-full"
-          priority
+          className="w-full h-full object-contain p-1"
         />
+        
+        {/* Decorative Glow */}
+        <div className="absolute inset-0 bg-primary/5 rounded-full -z-10 animate-pulse" />
         
         {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
+            animate={{ opacity: [0, 1, 0], scale: [0.8, 1.5, 0.8] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute -top-2 -right-2 text-yellow-400 z-10"
+            className="absolute -top-4 -right-4 text-2xl z-10"
           >
             ✨
           </motion.div>

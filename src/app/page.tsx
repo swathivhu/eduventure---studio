@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
@@ -131,36 +130,36 @@ export default function Dashboard() {
 
           <main className="p-8 space-y-12 max-w-7xl mx-auto">
             {/* HERO */}
-            <section className="relative overflow-hidden rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl">
+            <section className="relative overflow-hidden rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center">
               <motion.div
                 animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
                 transition={{ duration: 15, repeat: Infinity }}
                 className="absolute inset-0 opacity-30"
               />
-              <div className="relative z-10 space-y-6">
-                <Badge className="bg-white/20 text-white font-black px-6 py-2 rounded-full">
+              <div className="relative z-10 space-y-6 flex-1">
+                <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
                   ACTIVE QUEST
                 </Badge>
-                <h2 className="text-5xl font-black">
+                <h2 className="text-5xl font-black max-w-2xl leading-tight">
                   Your Journey Continues...
                 </h2>
-                <p className="opacity-90 max-w-md">
+                <p className="opacity-90 max-w-md text-lg">
                   Complete today's missions to unlock the Space Pioneer badge.
                 </p>
                 <Button
                   onClick={() => setMissionOpen(true)}
-                  className="bg-white text-primary hover:bg-yellow-300 font-black rounded-2xl px-10 py-6 text-lg"
+                  className="bg-white text-primary hover:bg-yellow-300 font-black rounded-2xl px-10 py-6 text-lg transition-transform hover:scale-105"
                 >
                   Launch Mission 🚀
                 </Button>
               </div>
 
-              {/* DYNAMIC MASCOT */}
-              <div className="absolute right-10 bottom-0 hidden lg:block">
+              {/* DYNAMIC MASCOT - Visible on all screens, absolute position refined */}
+              <div className="absolute right-4 md:right-12 bottom-0 z-20">
                 <MascotCharacter 
                   state="wave"
                   size="lg"
-                  message={isActiveToday ? `Great job today, ${profile.displayName}!` : "Ready for a new adventure?"}
+                  message={isActiveToday ? `Great job, ${profile.displayName}!` : "Ready for a new adventure?"}
                 />
               </div>
             </section>
@@ -171,7 +170,7 @@ export default function Dashboard() {
                 <div className="shrink-0">
                   <MascotCharacter 
                     state={isActiveToday ? "celebrate" : "thinking"}
-                    message={isActiveToday ? "Your brain is on fire!" : "Ready for today's quest?"}
+                    message={isActiveToday ? "Your brain is on fire!" : "Let's keep that streak alive!"}
                     size="lg"
                   />
                 </div>
