@@ -89,7 +89,6 @@ export function MascotCharacter({
           sizeClasses[size]
         )}
       >
-        {/* Standard img tag for absolute reliability with local assets */}
         <img 
           src="/mascot/owl.png"
           alt="Owl Mascot"

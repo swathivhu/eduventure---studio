@@ -42,6 +42,7 @@ export default function Dashboard() {
   const db = useFirestore()
   const router = useRouter()
   const [missionOpen, setMissionOpen] = useState(false)
+  const [isActiveToday, setIsActiveToday] = useState(false)
 
   const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
@@ -60,6 +61,17 @@ export default function Dashboard() {
       router.replace("/onboarding")
       return
     }
+
+    // Safely determine streak status on client to avoid hydration mismatch
+    if (profile?.lastActiveDate) {
+      const lastActiveDate = new Date(profile.lastActiveDate)
+      const today = new Date()
+      const sameDay = 
+        lastActiveDate.getDate() === today.getDate() &&
+        lastActiveDate.getMonth() === today.getMonth() &&
+        lastActiveDate.getFullYear() === today.getFullYear()
+      setIsActiveToday(sameDay)
+    }
   }, [user, authLoading, profile, profileLoading, router])
 
   const displayMissions = useMemo(() => {
@@ -77,18 +89,9 @@ export default function Dashboard() {
 
   if (!user || !profile) return null
 
-  const lastActiveDate = profile?.lastActiveDate ? new Date(profile.lastActiveDate) : null
-  const today = new Date()
-
-  const isActiveToday =
-    lastActiveDate &&
-    lastActiveDate.getDate() === today.getDate() &&
-    lastActiveDate.getMonth() === today.getMonth() &&
-    lastActiveDate.getFullYear() === today.getFullYear()
-
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="flex min-h-screen w-full bg-slate-50">
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-20 items-center justify-between px-6 border-b bg-white/70 backdrop-blur-md sticky top-0 z-20">
@@ -146,8 +149,7 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* MASCOT PLACEMENT - Adjusted positioning to prevent overlap */}
-              <div className="absolute right-12 bottom-8 z-[50]">
+              <div className="absolute right-12 bottom-12 z-[100]">
                 <MascotCharacter 
                   state={isActiveToday ? "celebrate" : "wave"}
                   size="lg"
