@@ -149,8 +149,8 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* SPARK THE OWL */}
-              <div className="absolute right-10 bottom-10 z-[100]">
+              {/* MASCOT PLACEMENT */}
+              <div className="absolute right-12 bottom-12 z-[100]">
                 <MascotCharacter 
                   state={isActiveToday ? "celebrate" : "wave"}
                   size="xl"

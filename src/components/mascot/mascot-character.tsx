@@ -43,12 +43,12 @@ export function MascotCharacter({
       case 'thinking':
         return {
           scale: [1, 0.98, 1],
-          opacity: [1, 0.8, 1],
+          opacity: [1, 0.9, 1],
           transition: { duration: 2, repeat: Infinity }
         }
       case 'wave':
         return {
-          rotate: [0, 10, -10, 10, 0],
+          rotate: [0, 5, -5, 5, 0],
           transition: { duration: 2, repeat: Infinity }
         }
       case 'idle':
@@ -61,7 +61,7 @@ export function MascotCharacter({
   }
 
   return (
-    <div className={cn("flex flex-col items-center relative", className)} style={{ zIndex: 1000 }}>
+    <div className={cn("flex flex-col items-center relative", className)} style={{ zIndex: 9999 }}>
       {/* Speech bubble */}
       <AnimatePresence>
         {message && (
@@ -69,7 +69,7 @@ export function MascotCharacter({
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-32 z-[1001] w-max"
+            className="absolute -top-32 z-[10000] w-max"
           >
             <div className="bg-white px-6 py-4 rounded-[2rem] shadow-2xl border-4 border-primary/10 relative min-w-[180px] max-w-[280px]">
               <p className="text-sm font-black text-slate-700 italic text-center leading-relaxed">
@@ -81,26 +81,26 @@ export function MascotCharacter({
         )}
       </AnimatePresence>
 
-      {/* Mascot character */}
+      {/* Mascot character container */}
       <motion.div
         animate={getAnimation()}
-        initial={{ opacity: 1, scale: 1 }}
         className={cn(
-          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white",
+          "relative flex items-center justify-center rounded-full border-4 border-white shadow-2xl bg-white overflow-visible",
           sizeClasses[size]
         )}
       >
         <img 
           src="/mascot/owl.png" 
-          alt="Sparky the Owl"
-          className="w-full h-full object-contain pointer-events-none"
+          alt="Owl Mascot"
           style={{ 
-            display: 'block', 
-            visibility: 'visible', 
+            width: '100%', 
+            height: '100%', 
+            objectFit: 'contain',
+            display: 'block',
             opacity: 1,
-            minWidth: '100%',
-            minHeight: '100%'
+            visibility: 'visible'
           }}
+          className="pointer-events-none"
         />
         
         {state === 'celebrate' && (
