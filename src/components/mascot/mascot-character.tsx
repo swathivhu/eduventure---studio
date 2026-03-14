@@ -64,14 +64,14 @@ export function MascotCharacter({
   }
 
   return (
-    <div className={cn("flex flex-col items-center relative z-50", className)}>
+    <div className={cn("flex flex-col items-center relative", className)}>
       <AnimatePresence>
         {message && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="absolute -top-32 z-50"
+            className="absolute -top-36 z-[60]"
           >
             <div className="bg-white px-6 py-4 rounded-[2.5rem] shadow-2xl border-4 border-primary/10 relative min-w-[220px] max-w-[300px]">
               <p className="text-sm font-black text-slate-700 italic text-center leading-relaxed">
@@ -87,19 +87,19 @@ export function MascotCharacter({
         initial={{ opacity: 1, scale: 1 }}
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white",
+          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white overflow-hidden",
           sizeClasses[size]
         )}
       >
-        {/* Using standard img tag for immediate local asset visibility */}
+        {/* Added bg-primary/5 as a visual anchor in case image load is delayed */}
+        <div className="absolute inset-0 bg-primary/5" />
+        
         <img 
           src="/mascot/owl.png" 
           alt="Owl Mascot"
-          className="w-full h-full object-contain p-1"
+          className="w-full h-full object-contain p-2 relative z-10"
+          style={{ minWidth: '100%', minHeight: '100%' }}
         />
-        
-        {/* Decorative Glow */}
-        <div className="absolute inset-0 bg-primary/5 rounded-full -z-10 animate-pulse" />
         
         {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
@@ -107,7 +107,7 @@ export function MascotCharacter({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 0], scale: [0.8, 1.5, 0.8] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute -top-4 -right-4 text-2xl z-10"
+            className="absolute -top-4 -right-4 text-2xl z-20"
           >
             ✨
           </motion.div>
