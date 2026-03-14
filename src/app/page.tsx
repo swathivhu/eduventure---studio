@@ -130,12 +130,11 @@ export default function Dashboard() {
 
           <main className="p-8 space-y-12 max-w-7xl mx-auto">
             {/* HERO */}
-            {/* Removed overflow-hidden to allow Mascot speech bubble visibility */}
-            <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center">
+            <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center overflow-visible">
               <motion.div
                 animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
                 transition={{ duration: 15, repeat: Infinity }}
-                className="absolute inset-0 opacity-30"
+                className="absolute inset-0 opacity-30 pointer-events-none"
               />
               <div className="relative z-10 space-y-6 flex-1">
                 <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
@@ -155,8 +154,8 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* DYNAMIC MASCOT - Positioned absolutely within the hero section */}
-              <div className="absolute right-4 md:right-12 bottom-4 z-50">
+              {/* DYNAMIC MASCOT - Absolute positioned with high z-index */}
+              <div className="absolute right-8 bottom-8 z-[100]">
                 <MascotCharacter 
                   state="wave"
                   size="lg"

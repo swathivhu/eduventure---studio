@@ -84,24 +84,18 @@ export function MascotCharacter({
       </AnimatePresence>
 
       <motion.div
-        initial={{ opacity: 1, scale: 1 }}
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white overflow-hidden",
+          "relative flex items-center justify-center transition-all rounded-full border-4 border-white shadow-2xl bg-white overflow-hidden z-50",
           sizeClasses[size]
         )}
       >
-        {/* Added bg-primary/5 as a visual anchor in case image load is delayed */}
-        <div className="absolute inset-0 bg-primary/5" />
-        
         <img 
           src="/mascot/owl.png" 
           alt="Owl Mascot"
-          className="w-full h-full object-contain p-2 relative z-10"
-          style={{ minWidth: '100%', minHeight: '100%' }}
+          className="w-full h-full object-contain p-2 block"
         />
         
-        {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
           <motion.div
             initial={{ opacity: 0 }}
