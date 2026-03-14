@@ -35,9 +35,21 @@ export function MascotCharacter({
     xl: 256
   }
 
-  // Map state to the specific owl image
+  // Map state to the specific owl image files requested
   const getMascotImage = () => {
-    return "/mascot/owl.png"
+    switch (state) {
+      case 'happy':
+        return "/mascot/owl-dance.png"
+      case 'celebrate':
+        return "/mascot/owl-celebrate.png"
+      case 'thinking':
+        return "/mascot/owl-thinking.png"
+      case 'wave':
+        return "/mascot/owl-wave.png"
+      case 'idle':
+      default:
+        return "/mascot/owl-wave.png"
+    }
   }
 
   const getAnimation = () => {
@@ -109,6 +121,13 @@ export function MascotCharacter({
           height={imageDimensions[size]}
           className="object-contain"
           priority
+          onError={(e) => {
+            // Fallback to wave if specific state image is missing
+            const target = e.target as HTMLImageElement;
+            if (target.src !== "/mascot/owl-wave.png") {
+              target.src = "/mascot/owl-wave.png";
+            }
+          }}
         />
         
         {/* Decorative Sparkles for Celebration */}

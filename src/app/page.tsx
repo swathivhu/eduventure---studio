@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
@@ -155,15 +154,12 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* MASCOT */}
+              {/* DYNAMIC MASCOT */}
               <div className="absolute right-10 bottom-0 hidden lg:block">
-                <Image 
-                  src="/mascot/owl.png"
-                  alt="Owl Mascot"
-                  width={180}
-                  height={180}
-                  priority
-                  className="animate-float"
+                <MascotCharacter 
+                  state="wave"
+                  size="lg"
+                  message={isActiveToday ? `Great job today, ${profile.displayName}!` : "Ready for a new adventure?"}
                 />
               </div>
             </section>
