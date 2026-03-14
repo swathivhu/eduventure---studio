@@ -1,11 +1,9 @@
-
 "use client"
 
 import React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export type MascotState = 'idle' | 'happy' | 'wave' | 'celebrate' | 'thinking'
 
@@ -36,24 +34,6 @@ export function MascotCharacter({
     lg: 160,
     xl: 256
   }
-
-  // Get the correct image data from the central placeholder registry
-  const getMascotData = () => {
-    switch (state) {
-      case 'happy':
-        return PlaceHolderImages.find(i => i.id === 'owl-dance')
-      case 'celebrate':
-        return PlaceHolderImages.find(i => i.id === 'owl-celebrate')
-      case 'thinking':
-        return PlaceHolderImages.find(i => i.id === 'owl-thinking')
-      case 'wave':
-      case 'idle':
-      default:
-        return PlaceHolderImages.find(i => i.id === 'owl-wave')
-    }
-  }
-
-  const mascotData = getMascotData()
 
   const getAnimation = () => {
     switch (state) {
@@ -117,19 +97,14 @@ export function MascotCharacter({
           sizeClasses[size]
         )}
       >
-        {mascotData ? (
-          <Image 
-            src={mascotData.imageUrl} 
-            alt={mascotData.description}
-            width={imageDimensions[size]}
-            height={imageDimensions[size]}
-            className="object-cover w-full h-full"
-            data-ai-hint={mascotData.imageHint}
-            priority
-          />
-        ) : (
-          <div className="flex items-center justify-center text-4xl">🦉</div>
-        )}
+        <Image 
+          src="/mascot/owl.png" 
+          alt="Owl Mascot"
+          width={imageDimensions[size]}
+          height={imageDimensions[size]}
+          className="object-cover w-full h-full"
+          priority
+        />
         
         {/* Decorative Sparkles for Celebration */}
         {state === 'celebrate' && (
