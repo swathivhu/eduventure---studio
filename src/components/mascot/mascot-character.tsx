@@ -37,18 +37,7 @@ export function MascotCharacter({
 
   // Map state to the specific owl image
   const getMascotImage = () => {
-    switch (state) {
-      case 'happy':
-        return '/mascot/owl-dance.png'
-      case 'celebrate':
-        return '/mascot/owl-celebrate.png'
-      case 'thinking':
-        return '/mascot/owl-thinking.png'
-      case 'wave':
-      case 'idle':
-      default:
-        return '/mascot/owl-wave.png'
-    }
+    return "/mascot/owl.png"
   }
 
   const getAnimation = () => {
