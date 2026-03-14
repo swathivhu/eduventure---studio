@@ -129,7 +129,7 @@ export default function Dashboard() {
           </header>
 
           <main className="p-8 space-y-12 max-w-7xl mx-auto">
-            {/* HERO - Set overflow-visible to ensure mascot is seen */}
+            {/* HERO */}
             <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center overflow-visible">
               <div className="relative z-10 space-y-6 flex-1">
                 <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
@@ -149,8 +149,8 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* SPARK THE OWL - Absolute positioned with high z-index and forced visibility */}
-              <div className="absolute right-10 bottom-10 z-[100] transform translate-y-4">
+              {/* SPARK THE OWL */}
+              <div className="absolute right-10 bottom-10 z-[100]">
                 <MascotCharacter 
                   state={isActiveToday ? "celebrate" : "wave"}
                   size="xl"
@@ -162,7 +162,7 @@ export default function Dashboard() {
             {/* STREAK OVERVIEW */}
             <Card className="rounded-[40px] shadow-xl p-8 bg-white relative overflow-hidden">
               <div className="flex flex-col md:flex-row items-center gap-10">
-                <div className="shrink-0 scale-110">
+                <div className="shrink-0">
                   <MascotCharacter 
                     state={isActiveToday ? "happy" : "thinking"}
                     message={isActiveToday ? "Perfect consistency!" : "Keep the spark alive!"}
