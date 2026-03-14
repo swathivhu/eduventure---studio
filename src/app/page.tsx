@@ -15,7 +15,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
 
 import {
-  Sparkles,
   Calendar,
   Zap,
   Loader2,
@@ -30,8 +29,6 @@ import { MissionPanel } from "@/components/mission/mission-panel"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { MascotCharacter } from "@/components/mascot/mascot-character"
 import { cn } from "@/lib/utils"
-
-import { motion } from "framer-motion"
 
 const DEFAULT_MISSIONS = [
   { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
@@ -130,8 +127,8 @@ export default function Dashboard() {
 
           <main className="p-8 space-y-12 max-w-7xl mx-auto">
             {/* HERO */}
-            <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center overflow-visible">
-              <div className="relative z-10 space-y-6 flex-1">
+            <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center">
+              <div className="relative z-10 space-y-6 flex-1 pr-40">
                 <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
                   ACTIVE QUEST
                 </Badge>
@@ -149,11 +146,11 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* MASCOT PLACEMENT */}
-              <div className="absolute right-12 bottom-12 z-[100]">
+              {/* MASCOT PLACEMENT - Adjusted positioning to prevent overlap */}
+              <div className="absolute right-12 bottom-8 z-[50]">
                 <MascotCharacter 
                   state={isActiveToday ? "celebrate" : "wave"}
-                  size="xl"
+                  size="lg"
                   message={isActiveToday ? `You're on fire, ${profile.displayName}!` : "Ready for a new adventure?"}
                 />
               </div>
@@ -166,7 +163,7 @@ export default function Dashboard() {
                   <MascotCharacter 
                     state={isActiveToday ? "happy" : "thinking"}
                     message={isActiveToday ? "Perfect consistency!" : "Keep the spark alive!"}
-                    size="lg"
+                    size="md"
                   />
                 </div>
                 <div className="flex-1 text-center md:text-left space-y-4 w-full">
