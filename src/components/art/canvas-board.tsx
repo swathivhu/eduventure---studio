@@ -1,325 +1,321 @@
-
 "use client"
 
-import React, { useRef, useEffect, useState, forwardRef, useImperativeHandle, useCallback } from "react"
-import { cn } from "@/lib/utils"
+import React,{
+useRef,
+useState,
+forwardRef,
+useImperativeHandle
+} from "react"
 
-export type ObjectType = 'rect' | 'circle' | 'star' | 'triangle' | 'text' | 'line' | 'arrow' | 'diamond' | 'path'
-
-export interface CanvasObject {
-  id: string
-  type: ObjectType
-  x: number
-  y: number
-  width: number
-  height: number
-  color: string
-  size: number // stroke width or font size
-  rotation: number
-  text?: string
-  opacity: number
-  points?: { x: number, y: number }[]
+export interface CanvasHandle{
+download:()=>void
+clear:()=>void
+getSnapshot:()=>string | null
+undo:()=>void
+redo:()=>void
 }
 
-interface CanvasBoardProps {
-  tool: string
-  color: string
-  size: number
-  stampEmoji?: string
-  className?: string
-  onSaveHistory: (dataUrl: string) => void
+interface CanvasProps{
+tool:string
+color:string
+size:number
+fontFamily?:string
+fontSize?:number
+bold?:boolean
+italic?:boolean
+align?:string
+gradient?:boolean
+onSaveHistory?:()=>void
 }
 
-export interface CanvasHandle {
-  clear: () => void
-  download: () => void
-  applyTemplate: (imgUrl: string) => void
-  getSnapshot: () => string | null
-  undo: () => void
-  redo: () => void
+interface CanvasObject{
+id:string
+type:"text"
+x:number
+y:number
+text:string
+fontFamily:string
+fontSize:number
+bold:boolean
+italic:boolean
+color:string
+align?:string
+gradient?:boolean
 }
 
-export const CanvasBoard = forwardRef<CanvasHandle, CanvasBoardProps>(({
-  tool,
-  color,
-  size,
-  stampEmoji,
-  className,
-  onSaveHistory
-}, ref) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [objects, setObjects] = useState<CanvasObject[]>([])
-  const [history, setHistory] = useState<CanvasObject[][]>([[]])
-  const [historyStep, setHistoryStep] = useState(0)
-  
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [isDragging, setIsDrawing] = useState(false)
-  const [dragMode, setDragMode] = useState<'create' | 'move' | 'resize' | 'rotate' | 'none'>('create')
-  const [startPos, setStartPos] = useState({ x: 0, y: 0 })
-  const [resizeHandle, setResizeHandle] = useState<string | null>(null)
+export const CanvasBoard = forwardRef<CanvasHandle,CanvasProps>(
+({
+tool,
+color,
+fontFamily="Arial",
+fontSize=24,
+bold=false,
+italic=false,
+align="left",
+gradient=false
+},ref)=>{
 
-  // --- Imperative API ---
-  useImperativeHandle(ref, () => ({
-    clear: () => {
-      pushHistory([])
-      setObjects([])
-      setSelectedId(null)
-    },
-    download: () => {
-      const canvas = canvasRef.current
-      if (canvas) {
-        const link = document.createElement('a')
-        link.download = 'eduventure-creation.png'
-        link.href = canvas.toDataURL()
-        link.click()
-      }
-    },
-    applyTemplate: (imgUrl: string) => {
-      // Templates are treated as background objects or stickers
-      const newObj: CanvasObject = {
-        id: Math.random().toString(36).substr(2, 9),
-        type: 'rect', // placeholder for image type in full impl
-        x: 50, y: 50, width: 400, height: 300,
-        color: 'transparent', size: 1, rotation: 0, opacity: 1
-      }
-      const next = [...objects, newObj]
-      setObjects(next)
-      pushHistory(next)
-    },
-    getSnapshot: () => canvasRef.current?.toDataURL() || null,
-    undo: () => {
-      if (historyStep > 0) {
-        const prev = history[historyStep - 1]
-        setObjects(prev)
-        setHistoryStep(historyStep - 1)
-      }
-    },
-    redo: () => {
-      if (historyStep < history.length - 1) {
-        const next = history[historyStep + 1]
-        setObjects(next)
-        setHistoryStep(historyStep + 1)
-      }
-    }
-  }))
+const containerRef = useRef<HTMLDivElement>(null)
 
-  const pushHistory = (newObjects: CanvasObject[]) => {
-    const newHistory = history.slice(0, historyStep + 1)
-    newHistory.push([...newObjects])
-    setHistory(newHistory)
-    setHistoryStep(newHistory.length - 1)
-  }
+const [objects,setObjects] = useState<CanvasObject[]>([])
+const [selected,setSelected] = useState<string | null>(null)
 
-  // --- Rendering ---
-  const drawObject = useCallback((ctx: CanvasRenderingContext2D, obj: CanvasObject, isSelected: boolean) => {
-    ctx.save()
-    ctx.translate(obj.x + obj.width / 2, obj.y + obj.height / 2)
-    ctx.rotate((obj.rotation * Math.PI) / 180)
-    ctx.translate(-(obj.x + obj.width / 2), -(obj.y + obj.height / 2))
-    ctx.globalAlpha = obj.opacity
-    ctx.strokeStyle = obj.color
-    ctx.fillStyle = obj.color
-    ctx.lineWidth = obj.size
+const [history,setHistory] = useState<CanvasObject[][]>([])
+const [redoStack,setRedoStack] = useState<CanvasObject[][]>([])
 
-    const { x, y, width, height } = obj
+const saveHistory=(state:CanvasObject[])=>{
+setHistory(prev=>[...prev,JSON.parse(JSON.stringify(state))])
+setRedoStack([])
+}
 
-    switch (obj.type) {
-      case 'rect':
-        ctx.strokeRect(x, y, width, height)
-        break
-      case 'circle':
-        ctx.beginPath()
-        ctx.ellipse(x + width / 2, y + height / 2, Math.abs(width / 2), Math.abs(height / 2), 0, 0, Math.PI * 2)
-        ctx.stroke()
-        break
-      case 'diamond':
-        ctx.beginPath()
-        ctx.moveTo(x + width / 2, y)
-        ctx.lineTo(x + width, y + height / 2)
-        ctx.lineTo(x + width / 2, y + height)
-        ctx.lineTo(x, y + height / 2)
-        ctx.closePath()
-        ctx.stroke()
-        break
-      case 'triangle':
-        ctx.beginPath()
-        ctx.moveTo(x + width / 2, y)
-        ctx.lineTo(x, y + height)
-        ctx.lineTo(x + width, y + height)
-        ctx.closePath()
-        ctx.stroke()
-        break
-      case 'text':
-        ctx.font = `${obj.size * 5}px PT Sans, sans-serif`
-        ctx.textBaseline = 'top'
-        ctx.fillText(obj.text || 'Double click to edit', x, y)
-        break
-      case 'line':
-      case 'arrow':
-        ctx.beginPath()
-        ctx.moveTo(x, y)
-        ctx.lineTo(x + width, y + height)
-        ctx.stroke()
-        if (obj.type === 'arrow') {
-          // simple arrow head
-          const angle = Math.atan2(height, width)
-          ctx.translate(x + width, y + height)
-          ctx.rotate(angle)
-          ctx.beginPath()
-          ctx.moveTo(0, 0)
-          ctx.lineTo(-15, -10)
-          ctx.lineTo(-15, 10)
-          ctx.closePath()
-          ctx.fill()
-        }
-        break
-    }
+const handleCanvasClick=(e:React.MouseEvent)=>{
 
-    if (isSelected) {
-      ctx.setLineDash([5, 5])
-      ctx.strokeStyle = '#3b82f6'
-      ctx.lineWidth = 2
-      ctx.strokeRect(x - 5, y - 5, width + 10, height + 10)
-      
-      // Draw handles
-      ctx.setLineDash([])
-      ctx.fillStyle = 'white'
-      ctx.strokeStyle = '#3b82f6'
-      const handles = [
-        { x: x - 5, y: y - 5 }, { x: x + width / 2, y: y - 5 }, { x: x + width + 5, y: y - 5 },
-        { x: x - 5, y: y + height / 2 }, { x: x + width + 5, y: y + height / 2 },
-        { x: x - 5, y: y + height + 5 }, { x: x + width / 2, y: y + height + 5 }, { x: x + width + 5, y: y + height + 5 }
-      ]
-      handles.forEach(h => {
-        ctx.fillRect(h.x - 4, h.y - 4, 8, 8)
-        ctx.strokeRect(h.x - 4, h.y - 4, 8, 8)
-      })
-    }
+if(tool!=="text") return
 
-    ctx.restore()
-  }, [])
+const rect=containerRef.current?.getBoundingClientRect()
+if(!rect) return
 
-  const render = useCallback(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+const newText:CanvasObject={
+id:Date.now().toString(),
+type:"text",
+x:e.clientX-rect.left,
+y:e.clientY-rect.top,
+text:"Double click to edit",
+fontFamily,
+fontSize,
+bold,
+italic,
+color,
+align,
+gradient
+}
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = 'white'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+saveHistory(objects)
+setObjects(prev=>[...prev,newText])
 
-    objects.forEach(obj => drawObject(ctx, obj, obj.id === selectedId))
-  }, [objects, selectedId, drawObject])
+}
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const rect = canvas.getBoundingClientRect()
-    canvas.width = rect.width * 2
-    canvas.height = rect.height * 2
-    const ctx = canvas.getContext('2d')
-    ctx?.scale(2, 2)
-    render()
-  }, [render])
+const updateObject=(id:string,updates:any)=>{
 
-  // --- Interaction Logic ---
-  const getMousePos = (e: any) => {
-    const canvas = canvasRef.current
-    if (!canvas) return { x: 0, y: 0 }
-    const rect = canvas.getBoundingClientRect()
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
-    }
-  }
+saveHistory(objects)
 
-  const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
-    const pos = getMousePos(e)
-    setStartPos(pos)
-    setIsDrawing(true)
+setObjects(prev=>
+prev.map(obj=>
+obj.id===id ? {...obj,...updates}:obj
+)
+)
 
-    // Check for handles or object selection
-    const clickedObj = [...objects].reverse().find(obj => {
-      return pos.x >= obj.x && pos.x <= obj.x + obj.width &&
-             pos.y >= obj.y && pos.y <= obj.y + obj.height
-    })
+}
 
-    if (tool === 'select') {
-      if (clickedObj) {
-        setSelectedId(clickedObj.id)
-        setDragMode('move')
-      } else {
-        setSelectedId(null)
-        setDragMode('none')
-      }
-    } else {
-      // Create new object
-      const newId = Math.random().toString(36).substr(2, 9)
-      const newObj: CanvasObject = {
-        id: newId,
-        type: tool as any,
-        x: pos.x,
-        y: pos.y,
-        width: 0,
-        height: 0,
-        color: color,
-        size: size,
-        rotation: 0,
-        opacity: 1,
-        text: tool === 'text' ? prompt('Enter your text:') || '' : undefined
-      }
-      
-      setObjects([...objects, newObj])
-      setSelectedId(newId)
-      setDragMode('create')
-    }
-  }
+const deleteObject=()=>{
 
-  const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDragging) return
-    const pos = getMousePos(e)
-    const dx = pos.x - startPos.x
-    const dy = pos.y - startPos.y
+if(!selected) return
 
-    const updatedObjects = objects.map(obj => {
-      if (obj.id !== selectedId) return obj
+saveHistory(objects)
 
-      if (dragMode === 'create') {
-        return { ...obj, width: dx, height: dy }
-      } else if (dragMode === 'move') {
-        return { ...obj, x: obj.x + (pos.x - startPos.x), y: obj.y + (pos.y - startPos.y) }
-      }
-      return obj
-    })
+setObjects(prev=>prev.filter(o=>o.id!==selected))
+setSelected(null)
 
-    if (dragMode === 'move') setStartPos(pos)
-    setObjects(updatedObjects)
-  }
+}
 
-  const handleMouseUp = () => {
-    if (isDragging) {
-      pushHistory(objects)
-    }
-    setIsDrawing(false)
-    setDragMode('none')
-  }
+const duplicateObject=()=>{
 
-  return (
-    <canvas
-      ref={canvasRef}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-      onTouchStart={handleMouseDown}
-      onTouchMove={handleMouseMove}
-      onTouchEnd={handleMouseUp}
-      className={cn("w-full h-full touch-none cursor-crosshair", className)}
-    />
-  )
+if(!selected) return
+
+const obj=objects.find(o=>o.id===selected)
+if(!obj) return
+
+const copy={
+...obj,
+id:Date.now().toString(),
+x:obj.x+20,
+y:obj.y+20
+}
+
+saveHistory(objects)
+setObjects(prev=>[...prev,copy])
+
+}
+
+const undo=()=>{
+
+if(history.length===0) return
+
+const previous=history[history.length-1]
+
+setRedoStack(prev=>[objects,...prev])
+setObjects(previous)
+setHistory(prev=>prev.slice(0,-1))
+
+}
+
+const redo=()=>{
+
+if(redoStack.length===0) return
+
+const next=redoStack[0]
+
+setHistory(prev=>[...prev,objects])
+setObjects(next)
+setRedoStack(prev=>prev.slice(1))
+
+}
+
+const download=()=>{
+
+const canvas=document.createElement("canvas")
+canvas.width=1200
+canvas.height=800
+
+const ctx=canvas.getContext("2d")
+if(!ctx) return
+
+ctx.fillStyle="#fff"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+
+objects.forEach(obj=>{
+
+ctx.font=`${obj.bold?"bold":""} ${obj.fontSize}px ${obj.fontFamily}`
+
+if(obj.gradient){
+
+const gradient=ctx.createLinearGradient(0,0,200,0)
+gradient.addColorStop(0,"#6366f1")
+gradient.addColorStop(1,"#06b6d4")
+
+ctx.fillStyle=gradient
+
+}else{
+
+ctx.fillStyle=obj.color
+
+}
+
+ctx.textAlign=obj.align as CanvasTextAlign
+
+ctx.fillText(obj.text,obj.x,obj.y)
+
 })
 
-CanvasBoard.displayName = "CanvasBoard"
+const link=document.createElement("a")
+link.download="artwork.png"
+link.href=canvas.toDataURL()
+link.click()
+
+}
+
+const clear=()=>{
+saveHistory(objects)
+setObjects([])
+}
+
+const getSnapshot=()=>{
+return JSON.stringify(objects)
+}
+
+useImperativeHandle(ref,()=>({
+download,
+clear,
+getSnapshot,
+undo,
+redo
+}))
+
+return(
+
+<div
+ref={containerRef}
+onClick={handleCanvasClick}
+className="absolute inset-0"
+>
+
+{objects.map(obj=>{
+
+const isSelected=selected===obj.id
+
+return(
+
+<div
+key={obj.id}
+onClick={(e)=>{
+e.stopPropagation()
+setSelected(obj.id)
+}}
+draggable
+onDragEnd={(e)=>{
+
+const rect=containerRef.current?.getBoundingClientRect()
+if(!rect) return
+
+updateObject(obj.id,{
+x:e.clientX-rect.left,
+y:e.clientY-rect.top
+})
+
+}}
+onDoubleClick={()=>{
+
+const newText=prompt("Edit text",obj.text)
+
+if(newText!==null){
+
+updateObject(obj.id,{text:newText})
+
+}
+
+}}
+style={{
+position:"absolute",
+left:obj.x,
+top:obj.y,
+fontFamily:obj.fontFamily,
+fontSize:obj.fontSize,
+fontWeight:obj.bold?"bold":"normal",
+fontStyle:obj.italic?"italic":"normal",
+textAlign:obj.align as any,
+color:obj.gradient ? "transparent" : obj.color,
+background:obj.gradient
+? "linear-gradient(90deg,#6366f1,#06b6d4)"
+: "none",
+WebkitBackgroundClip:obj.gradient?"text":undefined,
+cursor:"move",
+border:isSelected?"1px dashed #6366f1":"none",
+padding:"2px 4px"
+}}
+>
+
+{obj.text}
+
+</div>
+
+)
+
+})}
+
+{selected &&(
+
+<div className="fixed bottom-10 left-1/2 -translate-x-1/2 flex gap-2 bg-white shadow-xl p-3 rounded-xl">
+
+<button
+className="text-xs bg-red-500 text-white px-3 py-1 rounded"
+onClick={deleteObject}
+>
+Delete
+</button>
+
+<button
+className="text-xs bg-indigo-500 text-white px-3 py-1 rounded"
+onClick={duplicateObject}
+>
+Duplicate
+</button>
+
+</div>
+
+)}
+
+</div>
+
+)
+
+})
