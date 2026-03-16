@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useMemo, useState, useEffect } from "react"
@@ -48,7 +47,28 @@ export default function StreakPage() {
   const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
   const { data: profile, loading: profileLoading } = useDoc(userRef as any)
 
-  const [showMascotTip, setShowMascotTip] = useState(true)
+  const [isActiveToday, setIsActiveToday] = useState(false)
+  const [dayIndex, setDayIndex] = useState(0)
+  const [weeklyStatus, setWeeklyStatus] = useState<boolean[]>(Array(7).fill(false))
+
+  useEffect(() => {
+    if (profile) {
+      const today = new Date()
+      const lastActiveDate = profile.lastActiveDate ? new Date(profile.lastActiveDate) : null
+      
+      const active = !!(lastActiveDate && 
+        lastActiveDate.getDate() === today.getDate() && 
+        lastActiveDate.getMonth() === today.getMonth() && 
+        lastActiveDate.getFullYear() === today.getFullYear())
+      
+      setIsActiveToday(active)
+      
+      const idx = (today.getDay() + 6) % 7
+      setDayIndex(idx)
+      
+      setWeeklyStatus(WEEK_DAYS.map((_, i) => i < idx || (i === idx && active)))
+    }
+  }, [profile])
 
   if (authLoading || profileLoading) {
     return (
@@ -60,18 +80,6 @@ export default function StreakPage() {
 
   const currentStreak = profile?.streak || 0
   const longestStreak = profile?.longestStreak || currentStreak
-
-  // Check if active today
-  const lastActiveDate = profile?.lastActiveDate ? new Date(profile.lastActiveDate) : null
-  const today = new Date()
-  const isActiveToday = lastActiveDate && 
-    lastActiveDate.getDate() === today.getDate() && 
-    lastActiveDate.getMonth() === today.getMonth() && 
-    lastActiveDate.getFullYear() === today.getFullYear()
-
-  // Mock data for weekly view based on current day
-  const dayIndex = (today.getDay() + 6) % 7 // Shift Sunday to end
-  const weeklyStatus = WEEK_DAYS.map((_, i) => i < dayIndex || (i === dayIndex && isActiveToday))
 
   const mascotMessage = isActiveToday 
     ? "You're doing incredible! Your brain is literally on fire right now. Keep that momentum!"
@@ -92,7 +100,6 @@ export default function StreakPage() {
           </header>
 
           <main className="p-6 md:p-10 max-w-5xl mx-auto space-y-10 w-full animate-in fade-in duration-700">
-            {/* 1. Mascot & Streak Hero */}
             <section className="flex flex-col items-center text-center space-y-8">
               <div className="relative">
                 <MascotCharacter 
@@ -127,7 +134,6 @@ export default function StreakPage() {
             </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* 2. Weekly Consistency Tracker */}
               <Card className="lg:col-span-2 rounded-[3rem] border-none shadow-xl bg-white p-8 space-y-8">
                 <div className="flex items-center justify-between">
                   <h3 className="text-2xl font-black flex items-center gap-3">
@@ -184,7 +190,6 @@ export default function StreakPage() {
                 </div>
               </Card>
 
-              {/* 3. Personal Records */}
               <div className="space-y-6">
                 <Card className="rounded-[2.5rem] border-none shadow-lg bg-white p-8 flex flex-col justify-center gap-2 text-center group hover:-translate-y-1 transition-all">
                   <div className="h-16 w-16 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
@@ -209,7 +214,6 @@ export default function StreakPage() {
               </div>
             </div>
 
-            {/* 4. Milestone Roadmap */}
             <section className="space-y-8 pt-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-3xl font-black flex items-center gap-3">

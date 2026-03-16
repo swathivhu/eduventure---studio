@@ -85,7 +85,7 @@ export function MascotCharacter({
       <motion.div
         animate={getAnimation()}
         className={cn(
-          "relative flex items-center justify-center rounded-full border-4 border-white shadow-2xl bg-white",
+          "relative flex items-center justify-center rounded-full border-4 border-white shadow-2xl bg-white overflow-visible",
           sizeClasses[size]
         )}
       >
@@ -93,7 +93,7 @@ export function MascotCharacter({
           src="/mascot/owl.png"
           alt="Owl Mascot"
           className="w-full h-full object-contain p-2"
-          style={{ display: 'block', opacity: 1 }}
+          style={{ display: 'block', opacity: 1, minWidth: '100%', minHeight: '100%' }}
         />
         
         {state === 'celebrate' && (
