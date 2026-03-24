@@ -8,6 +8,7 @@ useImperativeHandle
 } from "react"
 
 export interface CanvasHandle{
+addSticker:(src:string)=>void
 download:()=>void
 clear:()=>void
 getSnapshot:()=>string | null
@@ -25,22 +26,22 @@ bold?:boolean
 italic?:boolean
 align?:string
 gradient?:boolean
-onSaveHistory?:()=>void
 }
 
 interface CanvasObject{
 id:string
-type:"text"
+type:"text" | "sticker"
 x:number
 y:number
-text:string
-fontFamily:string
-fontSize:number
-bold:boolean
-italic:boolean
-color:string
+text?:string
+fontFamily?: string
+fontSize?: number
+bold?:boolean
+italic?:boolean
+color?:string
 align?:string
 gradient?:boolean
+src?: string
 }
 
 export const CanvasBoard = forwardRef<CanvasHandle,CanvasProps>(
@@ -92,34 +93,42 @@ gradient
 
 saveHistory(objects)
 setObjects(prev=>[...prev,newText])
+}
 
+/* ✅ ADD STICKER FUNCTION */
+const addSticker = (src:string)=>{
+const rect=containerRef.current?.getBoundingClientRect()
+if(!rect) return
+
+const sticker:CanvasObject={
+id:Date.now().toString(),
+type:"sticker",
+x:rect.width/2-50,
+y:rect.height/2-50,
+src
+}
+
+saveHistory(objects)
+setObjects(prev=>[...prev,sticker])
 }
 
 const updateObject=(id:string,updates:any)=>{
-
 saveHistory(objects)
-
 setObjects(prev=>
 prev.map(obj=>
 obj.id===id ? {...obj,...updates}:obj
 )
 )
-
 }
 
 const deleteObject=()=>{
-
 if(!selected) return
-
 saveHistory(objects)
-
 setObjects(prev=>prev.filter(o=>o.id!==selected))
 setSelected(null)
-
 }
 
 const duplicateObject=()=>{
-
 if(!selected) return
 
 const obj=objects.find(o=>o.id===selected)
@@ -134,31 +143,24 @@ y:obj.y+20
 
 saveHistory(objects)
 setObjects(prev=>[...prev,copy])
-
 }
 
 const undo=()=>{
-
 if(history.length===0) return
 
 const previous=history[history.length-1]
-
 setRedoStack(prev=>[objects,...prev])
 setObjects(previous)
 setHistory(prev=>prev.slice(0,-1))
-
 }
 
 const redo=()=>{
-
 if(redoStack.length===0) return
 
 const next=redoStack[0]
-
 setHistory(prev=>[...prev,objects])
 setObjects(next)
 setRedoStack(prev=>prev.slice(1))
-
 }
 
 const download=()=>{
@@ -175,25 +177,30 @@ ctx.fillRect(0,0,canvas.width,canvas.height)
 
 objects.forEach(obj=>{
 
-ctx.font=`${obj.bold?"bold":""} ${obj.fontSize}px ${obj.fontFamily}`
+/* TEXT */
+if(obj.type==="text"){
+
+ctx.font=`${obj.bold?"bold":""} ${obj.fontSize || 24}px ${obj.fontFamily || "Arial"}`
 
 if(obj.gradient){
-
-const gradient=ctx.createLinearGradient(0,0,200,0)
-gradient.addColorStop(0,"#6366f1")
-gradient.addColorStop(1,"#06b6d4")
-
-ctx.fillStyle=gradient
-
+const grad=ctx.createLinearGradient(0,0,200,0)
+grad.addColorStop(0,"#6366f1")
+grad.addColorStop(1,"#06b6d4")
+ctx.fillStyle=grad as any
 }else{
-
-ctx.fillStyle=obj.color
-
+ctx.fillStyle=obj.color || "#000"
 }
 
-ctx.textAlign=obj.align as CanvasTextAlign
+ctx.textAlign=(obj.align || "left") as CanvasTextAlign
+ctx.fillText(obj.text || "",obj.x,obj.y)
+}
 
-ctx.fillText(obj.text,obj.x,obj.y)
+/* STICKER */
+if(obj.type==="sticker" && obj.src){
+const img=new Image()
+img.src=obj.src
+ctx.drawImage(img,obj.x,obj.y,80,80)
+}
 
 })
 
@@ -201,7 +208,6 @@ const link=document.createElement("a")
 link.download="artwork.png"
 link.href=canvas.toDataURL()
 link.click()
-
 }
 
 const clear=()=>{
@@ -213,12 +219,14 @@ const getSnapshot=()=>{
 return JSON.stringify(objects)
 }
 
+/* ✅ CONNECT EVERYTHING */
 useImperativeHandle(ref,()=>({
 download,
 clear,
 getSnapshot,
 undo,
-redo
+redo,
+addSticker
 }))
 
 return(
@@ -255,12 +263,11 @@ y:e.clientY-rect.top
 }}
 onDoubleClick={()=>{
 
+if(obj.type==="text"){
 const newText=prompt("Edit text",obj.text)
-
 if(newText!==null){
-
 updateObject(obj.id,{text:newText})
-
+}
 }
 
 }}
@@ -268,23 +275,35 @@ style={{
 position:"absolute",
 left:obj.x,
 top:obj.y,
+cursor:"move",
+border:isSelected?"1px dashed #6366f1":"none",
+padding:"2px"
+}}
+>
+
+{/* TEXT */}
+{obj.type==="text" && (
+<span
+style={{
 fontFamily:obj.fontFamily,
 fontSize:obj.fontSize,
 fontWeight:obj.bold?"bold":"normal",
 fontStyle:obj.italic?"italic":"normal",
-textAlign:obj.align as any,
 color:obj.gradient ? "transparent" : obj.color,
 background:obj.gradient
 ? "linear-gradient(90deg,#6366f1,#06b6d4)"
 : "none",
-WebkitBackgroundClip:obj.gradient?"text":undefined,
-cursor:"move",
-border:isSelected?"1px dashed #6366f1":"none",
-padding:"2px 4px"
+WebkitBackgroundClip:obj.gradient?"text":undefined
 }}
 >
-
 {obj.text}
+</span>
+)}
+
+{/* STICKER */}
+{obj.type==="sticker" && obj.src && (
+<img src={obj.src} className="w-20 h-20 object-contain"/>
+)}
 
 </div>
 

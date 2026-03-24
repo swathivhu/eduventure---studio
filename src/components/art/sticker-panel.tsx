@@ -1,11 +1,11 @@
 "use client"
 
 const STICKERS = [
-"/stickers/planet.png",
-"/stickers/dna.png",
-"/stickers/tree.png",
-"/stickers/book.png",
-"/stickers/star.png"
+"https://cdn-icons-png.flaticon.com/512/616/616408.png",
+"https://cdn-icons-png.flaticon.com/512/742/742751.png",
+"https://cdn-icons-png.flaticon.com/512/616/616490.png",
+"https://cdn-icons-png.flaticon.com/512/833/833472.png",
+"https://cdn-icons-png.flaticon.com/512/616/616494.png"
 ]
 
 export function StickerPanel({onSelectSticker}:{onSelectSticker:(src:string)=>void}){

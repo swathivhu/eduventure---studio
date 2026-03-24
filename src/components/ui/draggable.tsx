@@ -16,7 +16,7 @@ export default function Draggable({ children, className }: DraggableProps) {
     <motion.div
       drag
       dragMomentum={false}
-      whileDrag={{ scale: 1.05, zIndex: 100 }}
+      whileDrag={{ scale: 1.02, zIndex: 50 }}
       className={className}
       style={{ touchAction: "none" }}
     >

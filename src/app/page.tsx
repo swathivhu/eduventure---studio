@@ -1,256 +1,221 @@
 "use client"
 
-import React, { useState, useEffect, useMemo } from "react"
-import { useRouter } from "next/navigation"
-import { doc, collection } from "firebase/firestore"
-import { useUser, useFirestore, useDoc, useCollection } from "@/firebase"
+import React, { useState, useRef } from "react"
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
-
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Progress } from "@/components/ui/progress"
 
 import {
-  Calendar,
-  Zap,
-  Loader2,
-  Flame,
-  ChevronRight
+Download,
+Save,
+Loader2,
+Palette,
+Grid,
+ZoomIn,
+ZoomOut,
+Trash2,
+Type,
+MousePointer2,
+Bold,
+Italic,
+AlignLeft,
+AlignCenter,
+AlignRight
 } from "lucide-react"
 
-import Link from "next/link"
-
-import { MissionPanel } from "@/components/mission/mission-panel"
-import { NotificationBell } from "@/components/notifications/notification-bell"
+import { CanvasBoard, type CanvasHandle } from "@/components/art/canvas-board"
+import { StickerPanel } from "@/components/art/sticker-panel"
+import { ArtChallenge } from "@/components/art/art-challenge"
 import { MascotCharacter } from "@/components/mascot/mascot-character"
-import { cn } from "@/lib/utils"
 
-const DEFAULT_MISSIONS = [
-  { id: "def-1", type: "Video Lesson", title: "The Physics of Skateboarding", img: "https://picsum.photos/seed/skate/400/300", xp: "+150 XP" },
-  { id: "def-2", type: "Quiz Challenge", title: "Ancient Rome Trivia", img: "https://picsum.photos/seed/rome/400/300", xp: "+200 XP" },
-  { id: "def-3", type: "Curiosity Task", title: "Why is the Sky Blue?", img: "https://picsum.photos/seed/sky/400/300", xp: "+100 XP" },
-  { id: "def-4", type: "Learning Game", title: "Math Dragon Battle", img: "https://picsum.photos/seed/dragon/400/300", xp: "+250 XP" },
-]
+import { useUser, useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 
-export default function Dashboard() {
+export default function CreativeWorkspace() {
 
-  const { user, loading: authLoading } = useUser()
-  const db = useFirestore()
-  const router = useRouter()
+const { user } = useUser()
+const db = useFirestore()
 
-  const [missionOpen, setMissionOpen] = useState(false)
-  const [isActiveToday, setIsActiveToday] = useState(false)
+const canvasRef = useRef<CanvasHandle>(null)
 
-  const userRef = useMemo(() => user ? doc(db, "users", user.uid) : null, [user, db])
-  const { data: profile, loading: profileLoading } = useDoc(userRef as any)
+// STATES
+const [tool, setTool] = useState("select")
+const [color, setColor] = useState("#3b82f6")
+const [zoom, setZoom] = useState(100)
+const [showGrid, setShowGrid] = useState(true)
 
-  const missionsQuery = useMemo(() => collection(db, "missions"), [db])
-  const { data: dbMissions } = useCollection(missionsQuery)
+const [bold, setBold] = useState(false)
+const [italic, setItalic] = useState(false)
+const [align, setAlign] = useState("left")
 
-  useEffect(() => {
+const [isSaving, setIsSaving] = useState(false)
 
-    if (authLoading) return
+// SAVE
+const handleSave = async () => {
+  if (!user || !db) return
 
-    if (!user) {
-      router.replace("/login")
-      return
-    }
+  setIsSaving(true)
+  const snapshot = canvasRef.current?.getSnapshot()
 
-    if (profileLoading) return
+  if (!snapshot) return
 
-    if (profile && profile.onboardingComplete !== true) {
-      router.replace("/onboarding")
-      return
-    }
+  await addDoc(collection(db, "user_artworks"), {
+    userId: user.uid,
+    imageUrl: snapshot,
+    timestamp: serverTimestamp()
+  })
 
-    if (profile?.lastActiveDate) {
-      const lastActiveDate = new Date(profile.lastActiveDate)
-      const today = new Date()
+  setIsSaving(false)
+}
 
-      const sameDay =
-        lastActiveDate.getDate() === today.getDate() &&
-        lastActiveDate.getMonth() === today.getMonth() &&
-        lastActiveDate.getFullYear() === today.getFullYear()
+return(
 
-      setIsActiveToday(sameDay)
-    }
+<SidebarProvider>
 
-  }, [user, authLoading, profile, profileLoading, router])
+<div className="flex min-h-screen w-full bg-gray-100">
 
-  const displayMissions = useMemo(() => {
-    if (dbMissions && dbMissions.length > 0) return dbMissions
-    return DEFAULT_MISSIONS
-  }, [dbMissions])
+<AppSidebar/>
 
-  if (authLoading || profileLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#E8F1F8]">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-    )
-  }
+<SidebarInset className="flex flex-col">
 
-  if (!user || !profile) return null
+{/* HEADER */}
+<header className="h-14 flex items-center justify-between px-6 bg-white border-b">
 
-  return (
+<div className="flex items-center gap-3">
+<SidebarTrigger/>
+<h1 className="font-bold text-indigo-600 flex items-center gap-2">
+<Palette size={18}/> Art Studio
+</h1>
+</div>
 
-    <SidebarProvider>
+<div className="flex gap-2">
+<Button onClick={()=>canvasRef.current?.download()}>
+<Download size={16}/>
+</Button>
 
-      <div className="flex min-h-screen w-full bg-slate-50">
+<Button onClick={handleSave}>
+{isSaving ? <Loader2 className="animate-spin"/> : <Save size={16}/>}
+</Button>
+</div>
 
-        <AppSidebar />
+</header>
 
-        <SidebarInset>
+{/* TOOLBAR */}
+<div className="flex justify-center py-3 bg-white border-b">
 
-          {/* HEADER */}
+<div className="flex items-center gap-2 px-4 py-2 rounded-lg border bg-white shadow-sm">
 
-          <header className="flex h-20 items-center justify-between px-6 border-b bg-white/70 backdrop-blur-md sticky top-0 z-20">
+<button title="Select" onClick={()=>setTool("select")} className="p-2 hover:bg-gray-100 rounded">
+<MousePointer2 size={16}/>
+</button>
 
-            <div className="flex items-center gap-4">
+<button title="Text" onClick={()=>setTool("text")} className="p-2 hover:bg-gray-100 rounded">
+<Type size={16}/>
+</button>
 
-              <SidebarTrigger />
+<div className="w-px h-6 bg-gray-300"/>
 
-              <Avatar className="h-10 w-10 border-2 border-primary shadow">
-                <AvatarImage src={profile.avatarUrl || "/avatars/avatar1.jpg"} />
-                <AvatarFallback>E</AvatarFallback>
-              </Avatar>
+<button title="Bold" onClick={()=>setBold(!bold)} className="p-2 hover:bg-gray-100 rounded">
+<Bold size={16}/>
+</button>
 
-              <div>
-                <h1 className="text-lg font-black">
-                  Welcome back, {profile.displayName}! 🚀
-                </h1>
+<button title="Italic" onClick={()=>setItalic(!italic)} className="p-2 hover:bg-gray-100 rounded">
+<Italic size={16}/>
+</button>
 
-                <p className="text-xs font-bold text-muted-foreground uppercase">
-                  {profile.learningMode}
-                </p>
-              </div>
+<button title="Left" onClick={()=>setAlign("left")} className="p-2 hover:bg-gray-100 rounded">
+<AlignLeft size={16}/>
+</button>
 
-            </div>
+<button title="Center" onClick={()=>setAlign("center")} className="p-2 hover:bg-gray-100 rounded">
+<AlignCenter size={16}/>
+</button>
 
-            <div className="flex items-center gap-6">
+<button title="Right" onClick={()=>setAlign("right")} className="p-2 hover:bg-gray-100 rounded">
+<AlignRight size={16}/>
+</button>
 
-              <Link
-                href="/streak"
-                className={cn(
-                  "hidden sm:flex items-center gap-2 px-4 py-2 rounded-2xl font-black border transition",
-                  isActiveToday
-                    ? "bg-orange-100 text-orange-700 border-orange-200"
-                    : "bg-slate-100 text-slate-500 border-slate-200 grayscale"
-                )}
-              >
-                <Flame className={cn("h-5 w-5", isActiveToday ? "text-orange-500 fill-orange-500" : "text-slate-400")} />
-                <span>{profile.streak || 0}</span>
-              </Link>
+<div className="w-px h-6 bg-gray-300"/>
 
-              <div className="flex items-center gap-2 bg-yellow-100 px-4 py-2 rounded-xl font-black">
-                <Zap className="h-5 w-5 text-yellow-500 fill-yellow-500 animate-pulse" />
-                <span>{profile.xp || 0} XP</span>
-              </div>
+<input type="color" value={color} onChange={(e)=>setColor(e.target.value)} />
 
-              <NotificationBell />
+<div className="w-px h-6 bg-gray-300"/>
 
-            </div>
+<button onClick={()=>setZoom(z=>z+10)}><ZoomIn size={16}/></button>
+<button onClick={()=>setZoom(z=>z-10)}><ZoomOut size={16}/></button>
 
-          </header>
+<button onClick={()=>setShowGrid(!showGrid)}><Grid size={16}/></button>
+<button onClick={()=>canvasRef.current?.clear()}><Trash2 size={16}/></button>
 
-          {/* MAIN */}
+</div>
 
-          <main className="p-8 space-y-12 max-w-7xl mx-auto">
+</div>
 
-            {/* HERO */}
+{/* MAIN LAYOUT */}
+<div className="flex flex-1">
 
-            <section className="relative rounded-[40px] bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 text-white p-12 shadow-2xl min-h-[400px] flex items-center">
+{/* CANVAS */}
+<main className="flex-1 flex justify-center items-center">
 
-              <div className="space-y-6 flex-1 pr-40">
+<div
+style={{ transform:`scale(${zoom/100})` }}
+className="relative bg-white shadow rounded-lg border w-[900px] h-[600px]"
+>
 
-                <Badge className="bg-white/20 text-white border-none font-black px-6 py-2 rounded-full">
-                  ACTIVE QUEST
-                </Badge>
+{showGrid && (
+<div className="absolute inset-0 opacity-10 pointer-events-none"
+style={{
+backgroundImage:"radial-gradient(#000 1px, transparent 1px)",
+backgroundSize:"20px 20px"
+}}/>
+)}
 
-                <h2 className="text-5xl font-black">
-                  Your Journey Continues...
-                </h2>
+<CanvasBoard
+ref={canvasRef}
+tool={tool}
+color={color}
+size={5}
+bold={bold}
+italic={italic}
+align={align}
+/>
 
-                <p className="opacity-90 max-w-md text-lg">
-                  Complete today's missions to unlock the Space Pioneer badge.
-                </p>
+</div>
 
-                <Button
-                  onClick={() => setMissionOpen(true)}
-                  className="bg-white text-primary hover:bg-yellow-300 font-black rounded-2xl px-10 py-6 text-lg"
-                >
-                  Launch Mission 🚀
-                </Button>
+</main>
 
-              </div>
+{/* RIGHT PANEL */}
+<div className="w-72 bg-white border-l p-4 space-y-4">
 
-              {/* OWL MASCOT */}
+<div>
+<h2 className="font-semibold mb-2">AI Suggestions</h2>
+<ArtChallenge onApplyPalette={(c)=>setColor(c[0])}/>
+</div>
 
-              <div className="absolute right-12 bottom-12 z-50">
+<div>
+<h2 className="font-semibold mb-2">Stickers</h2>
+<StickerPanel onSelectSticker={(s)=>canvasRef.current?.addSticker(s)}/>
+</div>
 
-                <MascotCharacter
-                  state={isActiveToday ? "celebrate" : "wave"}
-                  size="lg"
-                  message={
-                    isActiveToday
-                      ? `You're on fire, ${profile.displayName}!`
-                      : "Ready for a new adventure?"
-                  }
-                />
+</div>
 
-              </div>
+</div>
 
-            </section>
+{/* SMALL OWL (NON-BLOCKING) */}
+<div className="fixed bottom-4 right-4 w-20 opacity-80">
+<MascotCharacter
+state="thinking"
+message=""
+size="sm"
+/>
+</div>
 
-            {/* STREAK */}
+</SidebarInset>
 
-            <Card className="rounded-[40px] shadow-xl p-8 bg-white">
+</div>
 
-              <div className="flex flex-col md:flex-row items-center gap-10">
+</SidebarProvider>
 
-                <MascotCharacter
-                  state={isActiveToday ? "happy" : "thinking"}
-                  size="md"
-                />
-
-                <div className="flex-1 space-y-4">
-
-                  <h3 className="text-4xl font-black">
-                    {profile.streak || 0} Day Streak 🔥
-                  </h3>
-
-                  <Progress
-                    value={isActiveToday ? 100 : 0}
-                    className="h-4"
-                  />
-
-                  <Button asChild className="rounded-xl font-black">
-
-                    <Link href="/streak">
-                      {isActiveToday ? "Check Rewards" : "Protect My Streak"}
-                      <ChevronRight className="ml-1 h-4 w-4" />
-                    </Link>
-
-                  </Button>
-
-                </div>
-
-              </div>
-
-            </Card>
-
-          </main>
-
-          <MissionPanel open={missionOpen} onOpenChange={setMissionOpen} />
-
-        </SidebarInset>
-
-      </div>
-
-    </SidebarProvider>
-  )
+)
 }
